@@ -1,0 +1,21 @@
+<style id="selfos-schedule-style">@@SELFOS_RESOURCE:styles/schedule.css@@</style>
+<dialog id="schedule-settings" class="schedule-dialog" aria-labelledby="schedule-title">
+  <button type="button" class="selfos-dismiss" data-selfos-action="schedule.close" data-i18n-aria-label="ui.model.close" aria-label="Close">&times;</button>
+  <h2 id="schedule-title" data-i18n="schedule.title">Conversation schedule</h2>
+  <p data-i18n="schedule.intro"></p>
+  <form data-selfos-action="schedule.save">
+    <label class="schedule-toggle"><input id="schedule-enabled" type="checkbox"><span data-i18n="schedule.enabled"></span></label>
+    <fieldset><legend data-i18n="schedule.sources"></legend><div id="schedule-sources"></div></fieldset>
+    <button type="button" class="settings-action" data-selfos-action="schedule.sources" data-i18n="schedule.manage_sources"></button>
+    <div class="schedule-fields">
+      <label><span data-i18n="schedule.frequency"></span><select id="schedule-frequency"><option value="15" data-i18n="schedule.every_15"></option><option value="60" data-i18n="schedule.every_60" selected></option><option value="360" data-i18n="schedule.every_360"></option><option value="1440" data-i18n="schedule.every_1440"></option></select></label>
+      <label><span data-i18n="schedule.allowance"></span><input id="schedule-limit" type="number" min="1" max="12" step="1" value="6" required></label>
+    </div>
+    <p class="settings-description" data-i18n="schedule.allowance_hint"></p>
+    <p class="settings-description" data-i18n="schedule.behavior"></p>
+    <dl class="schedule-status"><dt data-i18n="schedule.next"></dt><dd id="schedule-next"></dd><dt data-i18n="schedule.last"></dt><dd id="schedule-last"></dd></dl>
+    <p id="schedule-feedback" role="status"></p>
+    <div class="schedule-actions"><button type="submit" data-i18n="schedule.save"></button><button type="button" id="schedule-stop" data-selfos-action="schedule.stop" data-i18n="schedule.stop" disabled></button></div>
+  </form>
+</dialog>
+<script data-selfos-module="schedule" data-selfos-generation="1">@@SELFOS_RESOURCE:scripts/schedule.js@@</script>

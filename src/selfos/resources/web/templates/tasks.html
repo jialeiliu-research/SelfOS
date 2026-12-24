@@ -1,0 +1,24 @@
+<dialog id="tasks-dialog" aria-labelledby="tasks-title">
+ <button class="tasks-close" type="button" data-selfos-action="tasks.close" data-i18n-aria-label="tasks.close" aria-label="Close tasks">&#215;</button>
+ <h2 id="tasks-title" data-i18n="tasks.title">Tasks</h2>
+ <p class="tasks-muted" data-i18n="tasks.limits"></p>
+ <form id="tasks-form">
+  <label for="tasks-objective" data-i18n="tasks.objective"></label>
+  <textarea id="tasks-objective" maxlength="2000" required rows="3"></textarea>
+  <label for="tasks-project" data-i18n="tasks.project"></label><select id="tasks-project"><option value="" data-i18n="tasks.all_projects"></option></select>
+  <label for="tasks-constraints" data-i18n="tasks.constraints"></label><textarea id="tasks-constraints" maxlength="2000" rows="2"></textarea>
+  <button id="tasks-prepare" type="submit" data-i18n="tasks.prepare"></button>
+ </form>
+ <p id="tasks-status" role="status" aria-live="polite"></p>
+ <div id="tasks-list" aria-label="Tasks"></div>
+ <section id="tasks-result"></section>
+ <p class="tasks-muted" data-i18n="tasks.permission"></p>
+ <div class="tasks-actions">
+  <button id="tasks-save" type="button" data-selfos-action="tasks.execute" data-i18n="tasks.save" hidden></button>
+  <button id="tasks-stop" type="button" data-selfos-action="tasks.stop" data-i18n="tasks.stop" hidden></button>
+  <button id="tasks-retry" type="button" data-selfos-action="tasks.retry" data-i18n="tasks.retry" hidden></button>
+  <button id="tasks-download" type="button" data-selfos-action="tasks.download" data-i18n="tasks.download" hidden></button>
+  <button id="tasks-undo" type="button" data-selfos-action="tasks.undo" data-i18n="tasks.undo" hidden></button>
+ </div>
+ <p class="tasks-muted" data-i18n="tasks.undo_boundary"></p>
+</dialog>

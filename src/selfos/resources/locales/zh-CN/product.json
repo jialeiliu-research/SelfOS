@@ -1,0 +1,12 @@
+{
+  "import": "导入来源",
+  "ask": "询问知识库",
+  "tools": "知识与生活工具",
+  "sources": "来源、上传与恢复",
+  "preferences": "整理偏好",
+  "life_tools": "更新生活概览",
+  "staging": "查看暂存修改",
+  "footer": "让知识保留上下文与来源。",
+  "filters": "筛选条件",
+  "life": "生活概览"
+}

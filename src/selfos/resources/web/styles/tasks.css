@@ -1,0 +1,18 @@
+#tasks-dialog {position:relative;width:min(720px,calc(100vw - 32px));max-height:88vh;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--text);padding:32px;box-shadow:var(--shadow);font-family:var(--font-ui);overflow:auto;}
+#tasks-dialog::backdrop {background:rgba(0,0,0,.24);backdrop-filter:blur(10px);}
+#tasks-dialog h2 {margin:0 48px 16px 0;letter-spacing:-.025em;}
+#tasks-dialog label {display:block;margin:12px 0 6px;font-size:14px;font-weight:600;}
+#tasks-dialog :is(textarea,select) {box-sizing:border-box;width:100%;border:1px solid var(--control-line);border-radius:var(--radius-control);padding:12px;background:var(--panel);color:var(--text);font:inherit;}
+#tasks-dialog textarea {resize:vertical;}
+#tasks-dialog button {border:1px solid var(--line);border-radius:var(--radius-control);padding:10px 14px;background:var(--soft);color:var(--text);font:inherit;cursor:pointer;}
+#tasks-dialog button:disabled {opacity:.5;cursor:default;}
+#tasks-dialog button:focus-visible,#tasks-dialog :is(textarea,select):focus-visible {outline:3px solid var(--focus);outline-offset:3px;}
+#tasks-dialog .tasks-close {position:absolute;top:16px;right:16px;width:36px;height:36px;padding:0;font-size:25px;border-radius:50%;}
+#tasks-prepare,#tasks-save {margin-top:14px;background:var(--action-bg)!important;color:var(--action-text)!important;}
+.tasks-muted {color:var(--muted);font-size:13px;line-height:1.6;}
+.tasks-actions,#tasks-list {display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;}
+#tasks-result article {margin:12px 0;padding:16px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--panel);}
+#tasks-result pre {font:inherit;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;}
+#tasks-result small {display:block;color:var(--muted);overflow-wrap:anywhere;margin:6px 0;}
+#tasks-status {color:var(--text-accent);min-height:20px;}
+@media(max-width:480px) {#tasks-dialog{padding:24px 18px;}.tasks-actions button{flex:1 1 auto;}}

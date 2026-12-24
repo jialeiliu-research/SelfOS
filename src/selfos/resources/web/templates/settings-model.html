@@ -1,0 +1,61 @@
+
+<style>@@SELFOS_RESOURCE:styles/settings-model.css@@</style>
+<div id="model-settings-entry" style="display:inline-flex">
+  <button class="harvest-btn" data-selfos-action="settings.open" data-i18n="ui.model.settings">⚙ Settings</button>
+</div>
+<dialog id="app-settings" aria-labelledby="app-settings-title">
+  <h3 id="app-settings-title" data-i18n="ui.model.settings_button">Settings</h3>
+  <section class="settings-section" aria-labelledby="settings-general-title">
+    <h4 id="settings-general-title" data-i18n="ui.settings.general">General</h4>
+    <label class="settings-language-row" for="settings-language"><span data-i18n="ui.model.language">Language</span>
+      <select id="settings-language" data-selfos-action="settings.language"></select></label>
+    <button type="button" class="settings-action" data-selfos-action="settings.model" data-i18n="ui.model.model_and_network">Model and network</button>
+    <p id="current-model" class="settings-description" aria-live="polite"></p>
+    <button type="button" class="settings-action" data-selfos-action="settings.privacy" data-i18n="privacy.title">Privacy and migration</button>
+  </section>
+  <section class="settings-section" aria-labelledby="settings-setup-title">
+    <h4 id="settings-setup-title" data-i18n="ui.settings.setup">Setup</h4>
+    <button type="button" class="settings-action" data-selfos-action="settings.setup" data-i18n="onboarding.resume_setup">Resume setup</button>
+  </section>
+  <section class="settings-section" aria-labelledby="settings-tools-title">
+    <h4 id="settings-tools-title" data-i18n="product.tools">Knowledge and life tools</h4>
+    <button type="button" class="settings-action" data-selfos-action="settings.sources" data-i18n="product.sources">Sources, uploads and recovery</button>
+    <button type="button" class="settings-action" data-selfos-action="settings.import_preferences" data-i18n="product.preferences">Organization preferences</button>
+    <button type="button" class="settings-action" data-selfos-action="settings.schedule" data-i18n="schedule.title">Conversation schedule</button>
+    <button type="button" class="settings-action" data-selfos-action="settings.life" data-i18n="product.life_tools">Update life overview</button>
+    <button type="button" class="settings-action" data-selfos-action="settings.staging" data-i18n="product.staging">Review staged changes</button>
+  </section>
+  <section id="settings-account" class="settings-section" aria-labelledby="settings-account-title" hidden>
+    <h4 id="settings-account-title" data-i18n="ui.settings.account">Account and security</h4>
+  </section>
+  <footer class="settings-footer">
+    <button type="button" class="settings-close" data-selfos-action="settings.close" data-i18n="ui.model.close">Close</button>
+  </footer>
+</dialog>
+@@SELFOS_RESOURCE:templates/schedule.html@@
+@@SELFOS_RESOURCE:templates/privacy.html@@
+<dialog id="model-settings" style="background:var(--surface,#fff);color:var(--text,#222);border:1px solid var(--line,#ccc);border-radius:16px;padding:24px;width:min(540px,90vw)">
+  <h3 data-i18n="ui.model.model_and_network">Model and network</h3>
+  <p data-i18n="ui.model.imports_project_refinement_and_chat_share_this_configuration_keys_stay_o">Imports, project refinement and chat share this configuration. Keys stay on the local server. Leave the key blank to keep it.</p>
+  <form data-selfos-action="settings.save">
+    <p><label><span data-i18n="ui.model.interface">Interface</span> <select id="model-provider" data-selfos-action="settings.provider"><option value="anthropic" data-i18n="ui.model.anthropic_messages">Anthropic Messages</option><option value="openai" data-i18n="ui.model.openai_compatible">OpenAI-compatible</option></select></label></p>
+    <p><label><span data-i18n="ui.model.base_url">Base URL</span> <input id="model-base" type="url" required style="width:100%"></label></p>
+    <p><label><span data-i18n="ui.model.model_name">Model name</span> <input id="model-name" required placeholder="For example: claude-haiku-4-5-20251001 / gpt-4.1-mini" data-i18n-placeholder="ui.model.name_placeholder" style="width:100%"></label></p>
+    <div class="model-discovery">
+      <button id="model-load-models" type="button" data-selfos-action="settings.models" data-i18n="ui.model.load_models">Load available models</button>
+      <select id="model-available" hidden data-selfos-action="settings.choose" aria-label="Available models" data-i18n-aria-label="ui.model.available_models"></select>
+      <p id="model-list-status" role="status" aria-live="polite"></p>
+    </div>
+    <p><label><span data-i18n="ui.model.api_key">API key</span> <input id="model-key" type="password" autocomplete="new-password" placeholder="Leave blank to keep the saved key" data-i18n-placeholder="ui.model.key_placeholder" style="width:100%"></label></p>
+    <p><label><input id="model-clear-key" type="checkbox"><span data-i18n="ui.model.clear_saved_key_optional_for_local_models">Clear saved key (optional for local models)</span></label></p>
+    <p><label><span data-i18n="ui.model.proxy">Proxy</span> <select id="model-proxy-mode" data-selfos-action="settings.proxy"><option value="auto" data-i18n="ui.model.auto_environment_system_proxy">Auto: environment / system proxy</option><option value="manual" data-i18n="ui.model.manual_http_s_proxy">Manual HTTP(S) proxy</option><option value="direct" data-i18n="ui.model.direct">Direct</option></select></label></p>
+    <p id="model-proxy-row"><label><span data-i18n="ui.model.proxy_url">Proxy URL</span> <input id="model-proxy-url" placeholder="http://127.0.0.1:7890" style="width:100%"></label></p>
+    <p data-i18n="ui.model.local_models_connect_directly_auto_uses_environment_variables_then_the_w">Local models connect directly. Auto uses environment variables, then the Windows static proxy. PAC scripts are not supported.</p>
+    <p id="model-status" role="status" style="white-space:pre-wrap"></p>
+    <button type="submit" data-i18n="ui.model.save">Save</button>
+    <button type="button" data-selfos-action="settings.test" data-i18n="ui.model.save_and_test_connection">Save and test connection</button>
+    <button type="button" data-selfos-action="settings.model-close" data-i18n="ui.model.close">Close</button>
+  </form>
+</dialog>
+<script data-selfos-module="settings" data-selfos-generation="1">@@SELFOS_RESOURCE:scripts/settings-model.js@@</script>
+<script data-selfos-module="privacy" data-selfos-generation="1">@@SELFOS_RESOURCE:scripts/privacy.js@@</script>

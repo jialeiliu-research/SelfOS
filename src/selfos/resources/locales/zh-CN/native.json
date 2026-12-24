@@ -1,0 +1,16 @@
+{
+  "title": "Agent 对话", "help": "选择具体的 OpenCode 数据库（v1.19.5）或 DeepSeek Harness v4 日志目录。DeepSeek 需要明确选择日志根目录、项目目录或会话目录。预览只在本地进行，只有开始整理后才会发送所选片段给模型。",
+  "kind": "对话格式", "opencode_database": "OpenCode 数据库", "deepseek_directory": "DeepSeek Harness 目录",
+  "custom": "添加来源路径", "add": "添加来源", "project_exclusions": "排除对话中的项目目录",
+  "save_help": "启用新来源后，请先保存来源选择，再进行预览。", "available": "本地可用", "missing": "本地未找到",
+  "preview": "本地对话预览", "close": "关闭", "limits": "每次预览最多选择 2 个片段、调用模型 12 次。继续同一预览会保留剩余额度。",
+  "restart": "重新扫描", "restart_help": "重新扫描会包含后来的对话，并保留之前的断点。",
+  "more": "扫描下一页", "start": "整理这个样本", "ready": "请选择已保存的对话来源。", "scanning": "正在扫描有限的本地内容，没有调用模型。",
+  "prepared": "已准备 {parts} 个片段，请查看后开始整理。", "partial": "还有本地内容未扫描，可扫描下一页继续。", "complete": "本次扫描已完成，没有待处理片段。",
+  "source_changed": "已读取的原始内容发生变化，请重新开始扫描。", "unsupported_source_format": "暂不支持这个数据库格式，可尝试上传 OpenCode 导出的 JSON。",
+  "unsupported_format": "暂不支持这个 DeepSeek 日志版本。当前只支持 v4，不会回退读取旧版本。",
+  "source_locked": "数据库正在被使用，请稍后重试或上传导出的 JSON。", "source_missing": "来源不存在。", "source_denied": "未选择此来源，或已将其排除。",
+  "staging_limit": "保留的扫描数据达到空间上限，已有断点仍然保留。", "bounded_read": "本地扫描达到存储上限。DeepSeek 每页自动扫描最多 2,000 项；暂不支持超过 20,000 个相关路径或 4 MiB 的目录元数据，以及超过 8 MiB 的日志。已有断点仍然保留。",
+  "stopped": "扫描已停止，已读取的内容仍然保留。", "unavailable": "暂时无法准备这个来源，请检查来源选择及服务后重试。",
+  "login_required": "请重新登录后继续。", "import_active": "另一个知识整理任务正在运行，请先停止或等待完成。"
+}

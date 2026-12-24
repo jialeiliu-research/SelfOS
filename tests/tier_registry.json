@@ -1,0 +1,306 @@
+{
+  "tests/test_auth.py::test_change_logout_corruption_and_replaced_hash": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_auth.py::test_corrupt_credentials_fail_closed": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_auth.py::test_existing_knowledge_needs_local_reset": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_auth.py::test_expiry_and_failed_login_throttling": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_auth.py::test_external_local_reset_invalidates_existing_sessions": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_auth.py::test_manual_knowledge_requires_local_recovery": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_auth.py::test_password_hash_sessions_and_deleted_file_fail_closed": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_auth_design_system.py::test_shared_surfaces_preserve_workflows_and_accessibility": {
+    "tier": "browser",
+    "reason": "HTTP/auth, browser"
+  },
+  "tests/test_auth_http.py::http": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_auth_project_timeline.py::test_timeline_rejects_cross_site_requests_with_an_authenticated_cookie": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_backend_paths.py::test_http_child_command_works_without_checkout_scripts": {
+    "tier": "integration",
+    "reason": "subprocess"
+  },
+  "tests/test_backend_paths.py::test_installed_module_commands_accept_root_from_foreign_cwd": {
+    "tier": "integration",
+    "reason": "subprocess"
+  },
+  "tests/test_backend_paths.py::test_server_starts_with_a_new_data_directory": {
+    "tier": "integration",
+    "reason": "Real server.main binds a socket and initializes AuthManager; serving loop is replaced."
+  },
+  "tests/test_browser_interfaces_chromium.py::test_fixture_accepts_remount_connection_burst_before_dispatch": {
+    "tier": "integration",
+    "reason": "socket"
+  },
+  "tests/test_browser_interfaces_chromium.py::test_native_pending_privacy_and_unsaved_correction_search_remount": {
+    "tier": "browser",
+    "reason": "browser, subprocess"
+  },
+  "tests/test_browser_interfaces_chromium.py::test_native_pre45_cached_page_uses_current_owners_and_actions": {
+    "tier": "browser",
+    "reason": "browser, subprocess"
+  },
+  "tests/test_browser_interfaces_chromium.py::test_native_standalone_login_validation_reinit_locked_state_and_cleanup": {
+    "tier": "browser",
+    "reason": "browser, subprocess"
+  },
+  "tests/test_browser_interfaces_chromium.py::test_refreshed_native_dashboard_every_owner_and_accessible_workflows": {
+    "tier": "browser",
+    "reason": "browser, subprocess"
+  },
+  "tests/test_browser_jobs_chromium.py::test_native_jobs_disconnect_stop_recovery_and_completion_owners": {
+    "tier": "browser",
+    "reason": "HTTP/auth, browser, subprocess"
+  },
+  "tests/test_cached_life_heading_browser.py::test_overall_fragment_reaches_the_life_grid_not_custom_content": {
+    "tier": "browser",
+    "reason": "browser"
+  },
+  "tests/test_cached_life_heading_browser.py::test_public_legacy_refresh_keyboard_navigation_ignores_textarea_and_custom_grid": {
+    "tier": "browser",
+    "reason": "browser"
+  },
+  "tests/test_controlled_task_browser.py::test_task_permission_safe_content_download_and_cloned_remount": {
+    "tier": "browser",
+    "reason": "Native Chromium on a synthetic loopback task page; explicit save, download and remount interactions."
+  },
+  "tests/test_estimate_browser.py::test_estimate_copy_locales_unknown_and_stale": {
+    "tier": "browser",
+    "reason": "browser"
+  },
+  "tests/test_estimate_browser.py::test_native_reopen_refreshes_metadata_and_stale_blocks_start": {
+    "tier": "browser",
+    "reason": "browser"
+  },
+  "tests/test_estimate_browser.py::test_native_selection_invalidation_releases_busy_without_accepting_late_result": {
+    "tier": "browser",
+    "reason": "browser"
+  },
+  "tests/test_estimate_browser.py::test_upload_reopen_keeps_selection_and_refreshes_only_estimate": {
+    "tier": "browser",
+    "reason": "browser"
+  },
+  "tests/test_http_helpers.py::test_blocked_request_is_released_before_shutdown_joins_workers": {
+    "tier": "integration",
+    "reason": "HTTP/auth, socket"
+  },
+  "tests/test_http_helpers.py::test_listener_and_thread_close_after_fixture_body": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_http_helpers.py::test_release_failure_still_closes_listener_and_thread": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_import_center_browser.py::test_center_source_handoff_stop_and_remount": {
+    "tier": "browser",
+    "reason": "HTTP/auth, browser, subprocess"
+  },
+  "tests/test_import_center_browser.py::test_full_dashboard_center_uses_bounded_preview_and_commits_no_knowledge": {
+    "tier": "browser",
+    "reason": "HTTP/auth, browser, subprocess"
+  },
+  "tests/test_knowledge.py::test_http_knowledge_stream_runs_pipeline_and_reports_exit": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_knowledge_cancel_http.py::test_stop_endpoint_signals_running_import_and_idle_is_harmless": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_knowledge_http_resume.py::test_disconnected_stream_stops_child_and_tracks_final_save": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_knowledge_http_resume.py::test_http_stop_preserves_checkpoint_and_resume_reuses_it": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_knowledge_library_http.py::http": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_knowledge_pipeline_runtime.py::test_dead_import_lock_is_reclaimed_before_journal_recovery": {
+    "tier": "integration",
+    "reason": "subprocess"
+  },
+  "tests/test_knowledge_qa_browser.py::test_full_cached_dashboard_resolves_real_synthetic_original_and_rejects_stale_citation": {
+    "tier": "browser",
+    "reason": "HTTP/auth, browser, subprocess"
+  },
+  "tests/test_knowledge_qa_browser.py::test_qa_safe_citations_cancel_and_cloned_remount": {
+    "tier": "browser",
+    "reason": "HTTP/auth, browser, subprocess"
+  },
+  "tests/test_knowledge_qa_transport.py::test_qa_forced_output_repair_and_tokens": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_knowledge_settings_http.py::http": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_knowledge_settings_http.py::test_rebuild_stream_dispatches_cli_without_running_import": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_knowledge_stream_heartbeat.py::test_quiet_child_keeps_stream_alive_without_fake_progress": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_legacy_overall_navigation.py::test_cached_overall_actually_opens_life_and_returns": {
+    "tier": "browser",
+    "reason": "browser"
+  },
+  "tests/test_model_list.py::model_api": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_model_list_browser.py::test_model_discovery_browser_preserves_draft_and_ignores_stale_results": {
+    "tier": "browser",
+    "reason": "HTTP/auth, browser, subprocess"
+  },
+  "tests/test_model_transport.py::api": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_onboarding_budget.py::test_process_restart_keeps_consumed_allowance": {
+    "tier": "integration",
+    "reason": "subprocess"
+  },
+  "tests/test_onboarding_pipeline.py::test_cli_dry_run_uses_only_validated_preview": {
+    "tier": "integration",
+    "reason": "subprocess"
+  },
+  "tests/test_onboarding_pipeline.py::test_sample_cache_is_reused_across_python_hash_seeds": {
+    "tier": "integration",
+    "reason": "subprocess"
+  },
+  "tests/test_onboarding_transport.py::test_failed_http_attempts_consume_budget_and_exhaustion_never_sends": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_product_navigation_browser.py::test_product_primary_navigation_settings_and_drafts": {
+    "tier": "browser",
+    "reason": "browser, subprocess"
+  },
+  "tests/test_refined_navigation_browser.py::test_dialog_back_and_life_page": {
+    "tier": "browser",
+    "reason": "HTTP/auth, browser, subprocess"
+  },
+  "tests/test_refined_onboarding_navigation.py::test_real_onboarding_x_and_back_do_not_reinitialize_parent": {
+    "tier": "browser",
+    "reason": "HTTP/auth, browser, subprocess"
+  },
+  "tests/test_relationship_browser.py::test_related_record_click_back_correction_and_remount": {
+    "tier": "browser",
+    "reason": "browser, subprocess"
+  },
+  "tests/test_relationship_paging_browser.py::test_paging_reaches_identical_candidates_and_readonly_connections": {
+    "tier": "browser",
+    "reason": "browser, subprocess"
+  },
+  "tests/test_relationship_transport.py::test_one_relationship_transport_attempt_with_source_guard": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_repository_layout.py::test_evaluation_launcher_requires_explicit_live_authorization": {
+    "tier": "integration",
+    "reason": "subprocess"
+  },
+  "tests/test_repository_layout.py::test_frozen_evaluation_has_a_compatible_launcher": {
+    "tier": "integration",
+    "reason": "subprocess"
+  },
+  "tests/test_repository_layout.py::test_generated_dashboard_is_not_tracked": {
+    "tier": "integration",
+    "reason": "subprocess"
+  },
+  "tests/test_request_usage.py::test_attempt_limit_persists_across_openers_and_counts_http_errors": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_schedule_browser.py::test_schedule_settings_save_back_drafts_remount_disable_and_scoped_stop": {
+    "tier": "browser",
+    "reason": "HTTP/auth, browser, subprocess"
+  },
+  "tests/test_schedule_transport.py::test_retry_cannot_send_beyond_the_scheduled_request_cap": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_selfos_local_access.py::local_http": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_server_connection_burst.py::test_navigation_fixture_accepts_remount_burst_before_dispatch": {
+    "tier": "integration",
+    "reason": "HTTP/auth, socket"
+  },
+  "tests/test_server_connection_burst.py::test_real_server_accepts_remount_burst_before_dispatch": {
+    "tier": "integration",
+    "reason": "Real server.main and CaptureServer constructor bind/listen and open 24 loopback sockets."
+  },
+  "tests/test_source_session_evaluation.py::test_live_evaluation_requires_explicit_model_call_flag": {
+    "tier": "integration",
+    "reason": "subprocess"
+  },
+  "tests/test_tier_cli.py::test_root_invocation_exposes_explicit_tier_options": {
+    "tier": "fast",
+    "reason": "Controlled pytest collection-only empty-case child checks root CLI parsing without executing tests, installing packages or using external services."
+  },
+  "tests/test_token_statistics.py::test_transport_identity_overrides_runtime_identity": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_upload_browser.py::test_picker_drop_cancel_locale_and_selected_organization_in_chromium": {
+    "tier": "browser",
+    "reason": "browser, subprocess"
+  },
+  "tests/test_upload_browser.py::test_switching_original_clears_text_during_loading_failure_and_late_responses": {
+    "tier": "browser",
+    "reason": "browser, subprocess"
+  },
+  "tests/test_upload_http.py::test_disconnected_incomplete_body_leaves_no_admission": {
+    "tier": "integration",
+    "reason": "socket"
+  },
+  "tests/test_upload_http.py::upload_http": {
+    "tier": "integration",
+    "reason": "HTTP/auth"
+  },
+  "tests/test_workload_browser.py::test_preview_budget_and_locale_switch_preserve_inputs": {
+    "tier": "browser",
+    "reason": "HTTP/auth, browser"
+  },
+  "tests/test_workload_run.py::test_budget_exhaustion_preserves_canonical_state_and_resume_keeps_quota": {
+    "tier": "integration",
+    "reason": "ModelFixture binds a real loopback HTTP server and drives multi-step provider transport and resumable import; synthetic inputs only."
+  },
+  "tests/test_workload_run.py::test_existing_provider_callbacks_cannot_bypass_transport_allowance": {
+    "tier": "integration",
+    "reason": "ModelFixture binds a real loopback HTTP server and drives multi-step provider transport and resumable import; synthetic inputs only."
+  }
+}

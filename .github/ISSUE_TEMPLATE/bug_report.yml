@@ -1,0 +1,18 @@
+name: Bug report
+description: Report a problem using synthetic data.
+body:
+  - type: markdown
+    attributes:
+      value: Do not attach real conversations, credentials, private paths or company data. Report vulnerabilities through Security.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal synthetic reproduction and environment
+    validations:
+      required: true

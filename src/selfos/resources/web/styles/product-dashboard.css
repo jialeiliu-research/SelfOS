@@ -1,0 +1,33 @@
+/* A known compatibility anchor is never an everyday primary action. */
+[data-selfos-context-only]{display:none!important}
+.product-footer{color:var(--muted);text-align:center;font-size:.8rem;padding:1.5rem .75rem}
+.product-life-heading{margin:2rem 0 1rem;color:var(--text)}
+.product-life-heading p{font-size:.9rem;color:var(--muted);margin-top:.4rem}
+#import-center-setup .onboarding-welcome{margin:1rem 0}
+.knowledge-actions [data-product-intent]{min-height:44px}
+
+.kb-filter-disclosure{margin:12px 0}.kb-filter-disclosure summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;color:var(--text)}
+
+/* Static depth and restrained materials; no continuous animation. */
+body{background:radial-gradient(ellipse at 15% 0%,rgba(142,177,217,.12),transparent 55%),var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.015em}
+.header{padding-top:32px;padding-bottom:24px}
+.knowledge-overview,.knowledge-library,.card,dialog,.modal{border:1px solid rgba(128,140,158,.16);box-shadow:0 2px 5px rgba(23,35,55,.025),0 18px 52px rgba(23,35,55,.07);border-radius:24px}
+dialog{position:fixed;padding:64px 32px 32px!important;max-height:calc(100dvh - 40px);box-sizing:border-box;overflow:auto;background:var(--surface)!important}
+dialog::backdrop{background:rgba(20,27,38,.28);backdrop-filter:blur(8px)}
+dialog .selfos-dismiss,.modal .selfos-dismiss{position:absolute!important;right:16px!important;top:16px!important;left:auto!important;width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(128,140,158,.12)!important;color:var(--muted)!important;font-size:0!important;line-height:36px;box-shadow:none!important}
+dialog .selfos-dismiss::after,.modal .selfos-dismiss::after{content:"\00d7";font-size:24px;font-weight:400}
+.modal{position:relative;padding-top:60px!important}
+dialog .selfos-dialog-back,.modal .selfos-dialog-back{position:absolute;left:20px;top:16px;background:transparent;border:0;min-height:36px;color:var(--text-accent);padding:4px 8px}
+.selfos-dialog-back::before{content:"\2190";margin-right:8px}
+button,input,select,textarea{font:inherit}
+button{transition:background-color .16s,box-shadow .16s}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.settings-section{padding:18px 0}.settings-action{border-radius:12px}
+body:not([data-selfos-page="life"]) [data-selfos-life-panel],body:not([data-selfos-page="life"]) #life-heading{display:none!important}
+body[data-selfos-page="life"] > :not([data-selfos-life-panel]):not(.selfos-life-title):not(.selfos-page-back):not(.modal-backdrop):not(dialog):not(script):not(style):not(.chat-panel){display:none!important}
+body[data-selfos-page="life"] [data-selfos-life-panel]{display:grid!important;margin:24px auto;max-width:1080px}
+body[data-selfos-page="life"] .selfos-life-title{display:block;margin:32px auto 20px;max-width:1080px}
+.selfos-page-back{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--text);background:var(--surface);border-radius:50%;text-decoration:none;font-size:24px;box-shadow:0 5px 18px rgba(23,35,55,.07)}
+.product-footer{display:none!important}
+@media(max-width:600px){dialog{padding:64px 20px 24px!important;max-width:calc(100vw - 24px)}.knowledge-overview,.knowledge-library,.card{border-radius:20px}.header{padding-top:20px}body[data-selfos-page="life"] [data-selfos-life-panel]{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){button{transition:none}dialog::backdrop{backdrop-filter:none}}

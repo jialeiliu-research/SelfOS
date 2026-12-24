@@ -1,0 +1,15 @@
+<section id="knowledge-library" class="knowledge-library" aria-labelledby="kb-heading">
+<h2 id="kb-heading" data-i18n="search.heading" tabindex="-1">Search your knowledge</h2><p id="kb-intro"></p>
+<button id="knowledge-changes-entry" data-i18n="changes.title" type="button">Knowledge changes</button>
+<div id="kb-tabs" data-i18n-aria-label="search.all" class="kb-tabs" role="group" aria-label="Knowledge categories"></div>
+<form id="kb-search-form" data-selfos-action="knowledge.search" role="search"><input class="kb-search" id="kb-search" data-i18n-placeholder="search.search_placeholder" data-i18n-aria-label="search.search_label" type="search" maxlength="500" aria-label="Search knowledge" placeholder="Search all knowledge…">
+<details id="kb-filter-disclosure" class="kb-filter-disclosure"><summary data-i18n="product.filters">Filters</summary>
+<div class="kb-filters">
+<label><span id="kb-project-label" data-i18n="search.project_label">Project context</span><select id="kb-project" data-selfos-action="knowledge.filter"></select></label>
+<label><span id="kb-source-label" data-i18n="search.source_label">Source</span><select id="kb-source-filter" data-selfos-action="knowledge.filter"></select></label>
+<label><span id="kb-date-from-label" data-i18n="search.date_from_label">From date</span><input id="kb-date-from" data-selfos-action="knowledge.filter" type="date"></label>
+<label><span id="kb-date-to-label" data-i18n="search.date_to_label">Through date</span><input id="kb-date-to" data-selfos-action="knowledge.filter" type="date"></label>
+</div></details><button id="kb-reset" data-selfos-action="knowledge.reset" data-i18n="search.clear" class="kb-reset" type="button">Reset search</button><p id="kb-date-hint" hidden></p></form>
+<p id="kb-status" data-i18n="search.loading" role="status" aria-live="polite">Loading…</p><div class="kb-list" id="kb-list"></div>
+<button id="kb-more" data-selfos-action="knowledge.more" data-i18n="search.more" class="kb-more" type="button" hidden>Load more</button><button id="kb-retry" data-selfos-action="knowledge.retry" data-i18n="search.retry" class="kb-more" type="button" hidden>Try again</button>
+</section><dialog id="kb-detail" data-i18n-aria-label="search.detail_label" aria-label="Knowledge details"><button id="kb-close" data-selfos-action="knowledge.close" data-i18n="search.close" class="kb-close" type="button" autofocus>Close</button><div class="kb-detail-content" id="kb-detail-content"></div></dialog>

@@ -1,0 +1,9 @@
+#kb-relationships{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--line,#ddd)}
+#kb-relationships>p,.kr-item>p{font-size:.85rem;color:var(--muted,#687078);line-height:1.6}
+.kr-item{padding:1rem 0;border-bottom:1px solid var(--line,#ddd)}
+.kr-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0}
+#kb-relationships button{padding:.5rem .75rem;border-radius:.65rem;border:1px solid var(--line,#ddd);background:var(--surface,#fff);color:inherit;cursor:pointer}
+#kb-relationships button:disabled{opacity:.5;cursor:default}
+.kr-form{display:grid;gap:.75rem;margin-top:1rem}
+.kr-form input,.kr-form select,.kr-form textarea{width:100%;box-sizing:border-box;border-radius:.65rem;border:1px solid var(--line,#ddd);padding:.65rem;background:var(--surface,#fff);color:inherit;font:inherit}
+.kr-form textarea{min-height:5rem;resize:vertical}

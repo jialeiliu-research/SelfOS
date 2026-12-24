@@ -1,0 +1,5 @@
+
+#import-publication{width:calc(100% - 48px);max-width:1200px;margin:20px auto;padding:20px;box-sizing:border-box;font-size:13px;line-height:1.6;overflow-wrap:anywhere;border:1px solid var(--line,#dce3ee);border-radius:20px;background:var(--surface,#fff);color:var(--text,#22304a)}
+#import-publication p{margin:10px 0}#import-publication summary{cursor:pointer;font-weight:600;color:var(--blue,#2474db)}
+#import-publication button{padding:9px 13px;margin:4px 6px 4px 0;font:inherit}
+#import-publication button:hover{border-color:var(--blue,#2474db)}

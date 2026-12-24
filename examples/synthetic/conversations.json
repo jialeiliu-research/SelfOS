@@ -1,0 +1,15 @@
+[
+  {
+    "id": "synthetic-001",
+    "messages": [
+      {
+        "role": "user",
+        "content": "I prefer short explanations. My fictional project is a garden planner."
+      },
+      {
+        "role": "assistant",
+        "content": "The garden planner can track watering tasks."
+      }
+    ]
+  }
+]
