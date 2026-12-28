@@ -56,6 +56,9 @@ def test_shared_surfaces_preserve_workflows_and_accessibility(tmp_path, monkeypa
             page.on('pageerror',lambda error:errors.append(str(error)))
             def check_surface(name, selector):
                 target=page.locator(selector);target.wait_for(state='visible')
+                dialog_color=target.evaluate("(e)=>{const d=e.closest('dialog');return d?getComputedStyle(d).backgroundColor:null}")
+                if dialog_color is not None:
+                    assert dialog_color.startswith('rgb('), (name, dialog_color)
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 page.keyboard.press('Tab');target.focus()
                 styles=target.evaluate('(e)=>{let s=getComputedStyle(e);return {color:s.color,bg:s.backgroundColor,border:s.borderTopColor,outline:s.outlineStyle,outlineColor:s.outlineColor,transition:s.transitionDuration}}')
