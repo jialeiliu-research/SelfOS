@@ -47,9 +47,10 @@ def run_case(browser, output, locale):
             page.goto(url)
             page.locator('#auth-password').fill('Synthetic upload password')
             page.locator('#auth-submit').click()
-            page.locator('#uploads-open').wait_for(state='visible')
-            page.locator('#uploads-open').focus()
+            page.locator('[data-product-intent=import]').wait_for(state='visible')
+            page.locator('[data-product-intent=import]').focus()
             page.keyboard.press('Enter')
+            page.locator('#import-center-dialog [data-center-action=uploads]').click()
             page.locator('#uploads-dialog').wait_for(state='visible')
             first = dict(name='<script>.md', mimeType='text/markdown', buffer=b'\xef\xbb\xbfWe are building a synthetic reliable import project. api_key=SyntheticSecret\nUse immutable originals and source links.')
             second = dict(name='decisions.txt', mimeType='text/plain', buffer=b'Synthetic project decisions: incremental indexing and recoverable backups.')
@@ -79,7 +80,8 @@ def run_case(browser, output, locale):
             assert model.requests
             assert {source['document_id'] for source in json.loads((vault / '.knowledge_pipeline.json').read_text(encoding='utf-8'))['sources'].values()} == {row['id'] for row in rows}
             page.locator('#progress-modal').evaluate("node=>node.classList.remove('open')")
-            page.locator('#uploads-open').click()
+            page.locator('[data-product-intent=import]').click()
+            page.locator('#import-center-dialog [data-center-action=uploads]').click()
             page.locator('#uploads-files').set_input_files(first)
             page.wait_for_function("document.querySelector('#uploads-queue [data-upload-status=duplicate]')!==null")
             assert len(list_documents(vault)['items']) == 2
@@ -103,10 +105,15 @@ def run_case(browser, output, locale):
             assert len(list_documents(vault)['items']) == 3
             assert len(model.requests) == calls
             # Selection capacity is separate from each upload queue's capacity.
-            page.locator('#uploads-files').set_input_files([
-                dict(name=f'additional-{index}.txt', mimeType='text/plain', buffer=f'Synthetic additional context {index}.'.encode())
-                for index in range(9)])
-            page.wait_for_function("document.querySelectorAll('#uploads-queue [data-upload-status=uploaded]').length===9")
+            with page.expect_response(lambda response: response.request.method == 'GET'
+                    and response.url.startswith(url + '/__knowledge_uploads__?')) as documents_refresh:
+                page.locator('#uploads-files').set_input_files([
+                    dict(name=f'additional-{index}.txt', mimeType='text/plain', buffer=f'Synthetic additional context {index}.'.encode())
+                    for index in range(9)])
+                page.wait_for_function("document.querySelectorAll('#uploads-queue [data-upload-status=uploaded]').length===9")
+            # Complete this upload's document reload before invalidating its session.
+            assert documents_refresh.value.status == 200
+            documents_refresh.value.finished()
             page.wait_for_function("document.getElementById('uploads-preview').disabled===false")
             assert len(list_documents(vault)['items']) == 12
             assert page.locator('#uploads-list input:checked').count() == 10, page.locator('#uploads-list').inner_text()
@@ -119,10 +126,20 @@ def run_case(browser, output, locale):
             excess.click()
             assert excess.is_checked() and page.locator('#uploads-list input:checked').count() == 10
             assert len(model.requests) == calls
+            retained = list_documents(vault)['items']
             auth.sessions.clear()
-            page.locator('#uploads-files').set_input_files(dict(name='expired.txt', mimeType='text/plain', buffer=b'Synthetic expired session.'))
-            page.wait_for_function("document.querySelector('#uploads-queue [data-upload-status=login_required]')!==null")
+            with page.expect_response(lambda response: response.request.method == 'POST'
+                    and response.url == url + '/__knowledge_upload__') as expired_upload:
+                page.locator('#uploads-files').set_input_files(dict(name='expired.txt', mimeType='text/plain', buffer=b'Synthetic expired session.'))
+            assert expired_upload.value.status == 401
+            rejection = expired_upload.value.json()
+            assert rejection.get('error_code', rejection.get('code')) == 'login_required', rejection
+            # The subsequent document GET redirects to login; queue status is transient.
+            page.wait_for_url(url + '/login')
+            page.locator('#auth-password').wait_for(state='visible')
             assert len(list_documents(vault)['items']) == 12
+            assert list_documents(vault)['items'] == retained
+            assert len(model.requests) == calls
             assert errors == [], errors
             return dict(locale=locale, admitted=12, model_calls=len(model.requests), cancelled_queue=2, selection_limit=10)
         finally:

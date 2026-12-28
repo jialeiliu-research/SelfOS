@@ -211,6 +211,7 @@ def test_existing_summary_winner_order_matches_actual_organizer(preview_fixture,
     import os
     from contextlib import contextmanager
     native_scandir=os.scandir
+    native_glob=Path.glob
     @contextmanager
     def ordered_scandir(path):
         with native_scandir(path) as entries:
@@ -219,6 +220,13 @@ def test_existing_summary_winner_order_matches_actual_organizer(preview_fixture,
             rows.sort(key=lambda entry:entry.name,reverse=not invalid_last)
         yield iter(rows)
     monkeypatch.setattr(os,'scandir',ordered_scandir)
+    def ordered_glob(path, pattern):
+        rows=list(native_glob(path, pattern))
+        if path==vault/'.knowledge_rebuild' and pattern=='*/.knowledge_pipeline.json':
+            rows.sort(key=lambda entry:entry.parent.name,reverse=not invalid_last)
+        return iter(rows)
+    # Python 3.10 pathlib need not use the patched os.scandir. Pin both consumers.
+    monkeypatch.setattr(Path,'glob',ordered_glob)
     candidates = _saved_summaries(vault, load_settings(vault), lambda: False)
     if invalid_last:
         with pytest.raises(ValueError):

@@ -5,9 +5,13 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import hashlib,json,struct,zlib
 from unittest.mock import patch
 spec=importlib.util.spec_from_file_location('guard',Path(__file__).with_name('publication_guard.py'))
 guard=importlib.util.module_from_spec(spec);spec.loader.exec_module(guard)
+def png(metadata=False):
+    def chunk(kind,data):return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data)&0xffffffff)
+    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',1,1,8,2,0,0,0))+(chunk(b'tEXt',b'Comment\0synthetic') if metadata else b'')+chunk(b'IDAT',zlib.compress(b'\0\x20\x40\x60'))+chunk(b'IEND',b'')
 class PublicationGuardTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)
@@ -29,4 +33,24 @@ class PublicationGuardTests(unittest.TestCase):
     def test_symlink_tree_is_blocked(self):
         self.write('README.md','Synthetic safe file');self.git('commit','-qm','Synthetic fixture');sha=subprocess.check_output(['git','-C',str(self.root),'hash-object','-w','--stdin'],input=b'outside')
         tree=subprocess.check_output(['git','-C',str(self.root),'mktree'],input=b'120000 blob '+sha.strip()+b'\tlink\n').strip().decode();self.assertTrue(guard.scan_tree(tree,root=self.root))
+    def test_only_reviewed_metadata_free_png_is_allowed(self):
+        name='docs/images/example.png';data=png();images={name:hashlib.sha256(data).hexdigest()}
+        self.assertEqual(guard.scan_file(name,data,images),[])
+        self.assertTrue(guard.scan_file(name,data,{}))
+        self.assertTrue(guard.scan_file('other.png',data,images))
+        self.assertTrue(guard.scan_file(name,data+b'trailing',images))
+        tagged=png(True);self.assertTrue(guard.scan_file(name,tagged,{name:hashlib.sha256(tagged).hexdigest()}))
+    def test_invalid_image_manifest_fails_closed(self):
+        for value in ({'docs/images/../photo.png':'a'*64},{'docs/images/example.png':'bad'},[]):
+            with self.assertRaises(ValueError):guard.image_manifest(json.dumps(value).encode())
+    def test_invalid_compressed_pixels_cannot_be_approved_by_hash(self):
+        name='docs/images/example.png';raw=png();start=raw.index(b'IDAT')-4;length=struct.unpack('>I',raw[start:start+4])[0];bad=b'not-a-zlib-stream'
+        replacement=struct.pack('>I',len(bad))+b'IDAT'+bad+struct.pack('>I',zlib.crc32(b'IDAT'+bad)&0xffffffff)
+        malformed=raw[:start]+replacement+raw[start+12+length:]
+        self.assertTrue(guard.scan_file(name,malformed,{name:hashlib.sha256(malformed).hexdigest()}))
+    def test_current_manifest_cannot_approve_unreviewed_history(self):
+        name='docs/images/example.png';data=png();path=self.root/name;path.parent.mkdir(parents=True);path.write_bytes(data);self.git('add',name);self.git('commit','-qm','Synthetic unreviewed image fixture')
+        self.write(guard.IMAGE_MANIFEST,json.dumps({name:hashlib.sha256(data).hexdigest()}));self.assertEqual(guard.scan_staged(self.root),[]);self.git('commit','-qm','Review synthetic image fixture')
+        self.assertEqual(guard.scan_tree('HEAD',root=self.root),[])
+        self.assertTrue(guard.scan_history(root=self.root))
 if __name__=='__main__':unittest.main()

@@ -56,5 +56,8 @@ def test_overall_fragment_reaches_the_life_grid_not_custom_content(tmp_path,loca
         assert not tab.locator('#custom-before').is_visible()
         assert tab.locator('.selfos-page-back').get_attribute('href')=='/'
         assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        tab.screenshot(path=str(tmp_path/f'{locale}-{width}-{identity}.png'))
+        # URL changes precede the new document's final layout/compositor frame.
+        tab.wait_for_load_state('load')
+        tab.evaluate('document.fonts.ready.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))')
+        tab.screenshot(path=str(tmp_path/f'{locale}-{width}-{identity}.png'), animations='disabled')
         browser.close()

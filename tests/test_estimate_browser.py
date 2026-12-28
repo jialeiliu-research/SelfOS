@@ -8,11 +8,19 @@ from selfos.web.i18n import runtime
 from selfos.web.rendering.resources import frontend_text
 
 
+def estimate_page(template, owner):
+    # Mount the real feature owner; onboarding also registers unrelated modules.
+    return ('<html><head>' + runtime() + '<script>' + frontend_text('scripts/ui-runtime.js')
+            + '</script></head><body>' + frontend_text('templates/workload.html')
+            + frontend_text(template) + '<script>window.selfosUI.module('
+            + json.dumps(owner) + ').init(document);</script></body></html>')
+
+
 def test_native_reopen_refreshes_metadata_and_stale_blocks_start(tmp_path):
     playwright = pytest.importorskip('playwright.sync_api')
     chrome = chromium_path()
     if not chrome.exists(): pytest.skip('Chromium unavailable')
-    html='<html><head>'+runtime()+'</head><body><script>window.selfosUI={register:()=>{}};</script>'+frontend_text('templates/workload.html')+frontend_text('templates/onboarding.html')+'</body></html>'
+    html=estimate_page('templates/onboarding.html', 'harness')
     preview=dict(id='a'*32,sessions=[dict(project_id='sample',messages=[])],workload=dict(status='ready',remaining_requests=7))
     calls=[]
     with playwright.sync_playwright() as p:
@@ -73,7 +81,7 @@ def test_upload_reopen_keeps_selection_and_refreshes_only_estimate(tmp_path):
     playwright=pytest.importorskip('playwright.sync_api')
     chrome=chromium_path()
     if not chrome.exists():pytest.skip('Chromium unavailable')
-    html='<html><head>'+runtime()+'</head><body>'+frontend_text('templates/workload.html')+frontend_text('templates/uploads.html')+'</body></html>'
+    html=estimate_page('templates/uploads.html', 'uploads')
     calls=[]
     preview=dict(id='b'*32,sessions=[{}],cached_parts=0,budget_limit=12,partial_coverage=False,workload=dict(status='ready',remaining_requests=7))
     with playwright.sync_playwright() as p:
@@ -102,7 +110,7 @@ def test_native_selection_invalidation_releases_busy_without_accepting_late_resu
     playwright=pytest.importorskip('playwright.sync_api')
     chrome=chromium_path()
     if not chrome.exists():pytest.skip('Chromium unavailable')
-    html='<html><head>'+runtime()+'</head><body><script>window.selfosUI={register:()=>{}};</script>'+frontend_text('templates/workload.html')+frontend_text('templates/onboarding.html')+'</body></html>'
+    html=estimate_page('templates/onboarding.html', 'harness')
     pending=[]
     with playwright.sync_playwright() as p:
         browser=p.chromium.launch(executable_path=str(chrome),headless=True);page=browser.new_page()
