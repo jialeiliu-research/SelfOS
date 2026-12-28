@@ -7,7 +7,7 @@
 .auth-card button { min-height:42px; padding:11px 16px; font:inherit; margin-top:16px}
 .auth-card button:disabled { opacity:.5; cursor:wait; }
 .auth-card code { display:block; background:var(--soft,#edf2fa); padding:14px; border-radius:var(--radius-control); font-size:12px; overflow-wrap:anywhere; }
-.auth-card [role=status] { min-height:22px; overflow-wrap:anywhere; }
+.auth-card [role=status] { min-height:22px; overflow-wrap:anywhere; color:var(--text,#192235); }
 body.auth-dark {      background:var(--bg); }
 #auth-change { width:min(440px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; }
 #auth-change::backdrop { background:rgba(31,42,66,.3); backdrop-filter:blur(6px); }

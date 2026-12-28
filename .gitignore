@@ -35,6 +35,8 @@ vault/.knowledge_policy_guard/
 .selfos_model_guard/
 
 .runtime/
+.venv/
+/my-selfos/
 .env.*
 !.env.example
 *.pem

@@ -47,9 +47,10 @@ def run_case(browser, output, locale):
             page.goto(url)
             page.locator('#auth-password').fill('Synthetic upload password')
             page.locator('#auth-submit').click()
-            page.locator('#uploads-open').wait_for(state='visible')
-            page.locator('#uploads-open').focus()
+            page.locator('[data-product-intent=import]').wait_for(state='visible')
+            page.locator('[data-product-intent=import]').focus()
             page.keyboard.press('Enter')
+            page.locator('#import-center-dialog [data-center-action=uploads]').click()
             page.locator('#uploads-dialog').wait_for(state='visible')
             first = dict(name='<script>.md', mimeType='text/markdown', buffer=b'\xef\xbb\xbfWe are building a synthetic reliable import project. api_key=SyntheticSecret\nUse immutable originals and source links.')
             second = dict(name='decisions.txt', mimeType='text/plain', buffer=b'Synthetic project decisions: incremental indexing and recoverable backups.')
@@ -79,7 +80,8 @@ def run_case(browser, output, locale):
             assert model.requests
             assert {source['document_id'] for source in json.loads((vault / '.knowledge_pipeline.json').read_text(encoding='utf-8'))['sources'].values()} == {row['id'] for row in rows}
             page.locator('#progress-modal').evaluate("node=>node.classList.remove('open')")
-            page.locator('#uploads-open').click()
+            page.locator('[data-product-intent=import]').click()
+            page.locator('#import-center-dialog [data-center-action=uploads]').click()
             page.locator('#uploads-files').set_input_files(first)
             page.wait_for_function("document.querySelector('#uploads-queue [data-upload-status=duplicate]')!==null")
             assert len(list_documents(vault)['items']) == 2

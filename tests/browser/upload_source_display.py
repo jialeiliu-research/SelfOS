@@ -53,10 +53,12 @@ def run_case(browser, locale):
         def view(name):
             page.locator(f'[data-upload-view="{docs[name]["id"]}"]').click()
         try:
-            page.goto(url, wait_until='domcontentloaded')
+            page.goto(url)
             page.locator('#auth-password').fill('Synthetic source password')
-            page.locator('#auth-submit').click()
-            page.locator('#uploads-open').click()
+            with page.expect_navigation(wait_until='load'):
+                page.locator('#auth-submit').click()
+            page.locator('[data-product-intent=import]').click()
+            page.locator('#import-center-dialog [data-center-action=uploads]').click()
             page.locator('[data-upload-view]').first.wait_for()
             view('alpha.txt')
             page.wait_for_function("document.getElementById('uploads-source-text').textContent==='Alpha synthetic original.'")

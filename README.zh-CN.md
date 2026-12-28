@@ -2,8 +2,77 @@
 
 [English](README.md) · [安全说明](SECURITY.md) · [贡献指南](CONTRIBUTING.md)
 
-先用空数据目录预览小样本，再明确启动模型处理。部分操作会将选定上下文发送给你配置的模型提供商。本地保存不等于静态加密；来源排除不会擦除历史备份或撤回提供商的数据。
+SelfOS 将你选定的 AI 对话和文档整理为本地、可追溯来源的知识工作区。先选择来源并预览小样本，再明确启动模型处理。你可以浏览整理后的知识，并查看对应原文。
 
-日常 CI 检查快速回归与完整 Git 历史中的隐私风险；重型集成和浏览器检查由独立工作流执行。贡献与发布遵循[隐私规则](docs/PUBLICATION-POLICY.md)，不要上传真实对话、公司资料、密钥或运行日志。
+*截图展示真实界面，使用虚构数据与模拟 API 响应，不是一次真实模型运行。*
 
-本地个人知识应用。安装和测试命令见 README.md。examples/synthetic 中的数据全部为虚构示例。个人 vault、凭据和运行记录不得提交。许可证见 LICENSE。
+## 功能示例
+
+### 选择对话和文档
+
+导入中心集中展示对话来源、上传原文、处理状态与已保存工作。先预览有限样本，再启动整理。来源排除设置帮助控制模型操作使用的上下文。
+
+![使用虚构花园规划对话与文档的导入中心](docs/images/import-center.png)
+
+*选择来源，检查处理状态和已保存工作。*
+
+### 浏览和搜索知识
+
+搜索知识，按类别、项目、来源或日期筛选，并查看记录中的决策、阻塞问题与下一步。
+
+![展示虚构阳台花园项目的知识搜索界面](docs/images/knowledge-search.png)
+
+*查找项目，查看决策、阻塞问题和下一步。*
+
+### 从知识记录查看原始来源
+
+打开知识详情，在记录旁阅读原始来源，核对摘要背后的依据。
+
+![知识详情与虚构花园规划原文](docs/images/knowledge-source.png)
+
+*阅读知识记录背后的原文。*
+
+### 明确启动处理，检查和恢复已保存工作
+
+模型整理需要配置你自己的模型提供商。选择预览样本后，明确启动处理；选定上下文可能发送给该提供商。检查点与操作状态支持中断后的检查和恢复。详见[导入与恢复](docs/knowledge-import.md)及[模型设置](docs/model-settings.md)。
+
+## 快速开始
+
+需要 Python 3.10 或更高版本。
+
+    git clone https://github.com/jialeiliu-research/SelfOS.git
+    cd SelfOS
+    python -m venv .venv
+
+Windows（PowerShell）：
+
+    .venv/Scripts/python.exe -m pip install -e .
+    .venv/Scripts/python.exe -m selfos serve --root ./my-selfos --port 7070
+
+macOS 或 Linux：
+
+    .venv/bin/python -m pip install -e .
+    .venv/bin/python -m selfos serve --root ./my-selfos --port 7070
+
+打开 http://127.0.0.1:7070，按指引设置账户与来源。从空目录和小样本开始。参见[首次使用](docs/first-run-onboarding.md)及[虚构示例](examples/synthetic/README.md)。
+
+## 开发与验证
+
+    python -m pip install -r requirements-dev.txt
+    python -m pytest --check-tier-inventory -m "not integration and not browser" -q
+    python tools/test_publication_guard.py
+    python tools/publication_guard.py --history HEAD
+
+必需 CI 检查快速单元与契约测试及发布安全。重型集成和原生浏览器检查由独立的定时或手动工作流执行。参见[测试说明](docs/testing.md)与[架构](docs/backend-architecture.md)。
+
+在开发环境安装 Playwright 后，可重新生成截图：
+
+    python tools/demo_screenshots.py --chrome "/path/to/chrome"
+
+生成器拦截所有浏览器请求，使用临时空 vault，并将 PNG 与 SHA256 清单写入 docs/images/。截图来自打包界面，图片元数据会被移除。
+
+## 隐私与范围
+
+SelfOS 是本地 Python 应用。本地存储不等于静态加密。不要提交 vault、凭据、模型配置或运行记录。参见[隐私说明](docs/privacy-migration.md)与[发布规则](docs/PUBLICATION-POLICY.md)。模型表现取决于配置的提供商。截图是界面演示，不是模型质量或恢复能力的基准测试。
+
+使用 MIT 许可证，见 [LICENSE](LICENSE)。
