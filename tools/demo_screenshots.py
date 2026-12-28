@@ -39,6 +39,26 @@ def write_inventory(output):
     print(json.dumps(inventory, indent=2), flush=True)
 
 
+def capture(page, selector, path):
+    target = page.locator(selector)
+    target.scroll_into_view_if_needed()
+    bounds = target.bounding_box()
+    assert bounds is not None
+    viewport = page.viewport_size
+    assert bounds['width'] <= viewport['width'] and bounds['height'] <= viewport['height']
+    chat = page.locator('#chat-panel').bounding_box()
+    if chat:
+        overlaps = (bounds['x'] < chat['x'] + chat['width'] and
+                    chat['x'] < bounds['x'] + bounds['width'] and
+                    bounds['y'] < chat['y'] + chat['height'] and
+                    chat['y'] < bounds['y'] + bounds['height'])
+        assert not overlaps, 'Floating chat must be outside the screenshot'
+    if target.evaluate("el => el.tagName === 'DIALOG'"):
+        assert target.evaluate('el => el.scrollHeight <= el.clientHeight + 1'), 'Dialog content must fit without cropping'
+    target.screenshot(path=str(path))
+    print('Complete capture without chat overlap:', path.name, bounds, flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--chrome', required=True)
@@ -86,26 +106,33 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True, executable_path=args.chrome)
             print('Launched Chrome', flush=True)
-            page = browser.new_page(viewport={'width': 1440, 'height': 1600}, device_scale_factor=1, reduced_motion='reduce')
+            page = browser.new_page(viewport={'width': 1440, 'height': 2160}, device_scale_factor=1, reduced_motion='reduce')
             page.route('**/*', respond)
             page.goto('http://synthetic.test/', wait_until='domcontentloaded')
             print('Loaded UI', flush=True)
             page.locator('#kb-list .kb-card').first.wait_for()
             page.locator('#kb-tabs').get_by_role('button', name='All knowledge (1)', exact=True).wait_for()
             print('Knowledge counter verified: All knowledge (1)', flush=True)
-            page.locator('#knowledge-library').screenshot(path=str(output / 'knowledge-search.png'))
+            # Exercise the actual chat toggle, leaving its compact header below
+            # the capture area instead of hiding or editing production UI.
+            chat_toggle = page.locator('#chat-collapse-btn')
+            if chat_toggle.get_attribute('aria-expanded') == 'false':
+                chat_toggle.click()
+            chat_toggle.click()
+            assert chat_toggle.get_attribute('aria-expanded') == 'false'
+            capture(page, '#knowledge-library', output / 'knowledge-search.png')
             page.locator('#kb-search').fill('garden')
             page.locator('#kb-list .kb-card').first.click()
             page.locator('#kb-sources').get_by_role('button', name='Read original source', exact=True).click()
             page.locator('#kb-sources pre').filter(has_text=source_text).wait_for()
-            page.locator('#kb-detail').screenshot(path=str(output / 'knowledge-source.png'))
+            capture(page, '#kb-detail', output / 'knowledge-source.png')
             page.locator('.kb-close').click()
             # The current workspace hides the legacy entry button; use its
             # registered module, also called by overview/settings controls.
             page.evaluate("window.selfosUI.module('import-center').open()")
             page.locator('#import-center-sources').filter(has_text='garden-conversations').wait_for()
             print('Import dialog style:', page.locator('#import-center-dialog').evaluate("el => ({panel: getComputedStyle(el).getPropertyValue('--panel'), background: getComputedStyle(el).backgroundColor})"), flush=True)
-            page.locator('#import-center-dialog').screenshot(path=str(output / 'import-center.png'))
+            capture(page, '#import-center-dialog', output / 'import-center.png')
             write_inventory(output)
             browser.close()
 
