@@ -21,7 +21,7 @@ jobs:
           - runner: windows-latest
             target: x86_64-pc-windows-msvc
             bundles: nsis
-          - runner: macos-26
+          - runner: macos-15
             target: aarch64-apple-darwin
             bundles: dmg
     runs-on: ${{ matrix.runner }}
