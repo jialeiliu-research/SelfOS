@@ -651,14 +651,14 @@ function Models({ locale, onClose }: PanelProps) {
         api_key: key,
         clear_api_key: clear,
       };
-      const result = await request<{ok?:boolean}>(test ? "/__model_test__" : "/__model_settings__", body);
+      // The backend tests saved settings. Save the visible draft first.
+      await request("/__model_settings__", body);
+      setModel(await request<Model>("/__model_settings__"));
+      setKey("");
+      setClear(false);
+      const result = test ? await request<{ok?:boolean}>("/__model_test__", {}) : {ok:true};
       if (test && result.ok !== true) throw Error("invalid_connection_result");
       setNotice(t(test ? "connected" : "saved"));
-      if (!test) {
-        setModel(await request<Model>("/__model_settings__"));
-        setKey("");
-        setClear(false);
-      }
     } catch (e) {
       setError(e);
     } finally {
@@ -762,7 +762,7 @@ function Models({ locale, onClose }: PanelProps) {
               {t("save")}
             </Button>
             <Button disabled={busy} onClick={() => act(true)}>
-              {t("test")}
+              {locale === 'en' ? 'Save & test connection' : '保存并测试连接'}
             </Button>
           </div>
         </fieldset>

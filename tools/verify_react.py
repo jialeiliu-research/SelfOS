@@ -48,9 +48,11 @@ try:
         settings.get_by_role('combobox',name=re.compile('Proxy mode')).select_option('direct')
         settings.get_by_role('button',name='Save',exact=True).click();expect(settings.get_by_text('✓ Saved')).to_be_visible()
         model.fail_test=True
-        settings.get_by_role('button',name='Test connection').click();expect(settings.get_by_role('alert')).to_be_visible()
+        settings.get_by_label('Model and network',exact=True).fill('synthetic-edited-model')
+        settings.get_by_role('button',name='Save & test connection').click();expect(settings.get_by_role('alert')).to_be_visible()
         model.fail_test=False
-        settings.get_by_role('button',name='Test connection').click();expect(settings.get_by_text('✓ Connection passed')).to_be_visible()
+        settings.get_by_role('button',name='Save & test connection').click();expect(settings.get_by_text('✓ Connection passed')).to_be_visible()
+        assert page.request.get(url+'/__model_settings__').json()['model']=='synthetic-edited-model'
         settings.get_by_role('button',name='Close / 关闭').click()
         page.get_by_role('button',name='Ask your knowledge',exact=True).click()
         chat=page.get_by_role('dialog',name='Conversation',exact=True)
