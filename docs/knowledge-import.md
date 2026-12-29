@@ -18,7 +18,7 @@ SelfOS turns local AI conversations into traceable personal knowledge. The dashb
 
 ## Run locally
 
-Use Python 3.10 or later and install `requirements.txt` for Argon2id password hashing. Install pytest separately to run tests. See [authentication](authentication.md) for login and local recovery.
+Use Python 3.10 or later and install the package with `python -m pip install -e .` from the checkout in a virtual environment. Installing `requirements.txt` alone does not install the `selfos` module. Use `python -m pip install -e . -r requirements-dev.txt` for development tests. See the [quick start](../README.md#quick-start) and [authentication](authentication.md) for login and local recovery.
 
 ```powershell
 python -m selfos serve
@@ -30,6 +30,10 @@ python -m selfos knowledge --rebuild    # Explicit rebuild under the current pol
 python -m selfos knowledge --restore-last
 python -m selfos knowledge --restore RUN_ID
 ```
+
+Use the same virtual-environment Python for every command. Add the same absolute
+`--root /path/to/my-selfos` used by the server to import and restore commands;
+otherwise the current working directory selects a different data root.
 
 Configure your model and proxy on the dashboard under **模型与网络**, or use ANTHROPIC_API_KEY and optional ANTHROPIC_BASE_URL in .env. See [model settings](model-settings.md) for available interfaces. The configured endpoint receives redacted input and relevant knowledge context. Redaction is a safeguard, not a guarantee that every sensitive detail is removed. Review the source material and choose an endpoint appropriate for it.
 

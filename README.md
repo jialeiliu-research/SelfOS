@@ -1,10 +1,14 @@
 # SelfOS
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 [中文](README.zh-CN.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 SelfOS turns selected AI conversations and documents into a local, source-linked knowledge workspace. Choose sources, preview a small sample, and explicitly start model-backed processing. Browse the resulting knowledge and read the originals behind it.
 
-*Screenshots show the real interface with invented data and simulated API responses, not a live model run.*
+![SelfOS homepage with an empty local knowledge workspace](docs/images/homepage.png)
+
+*The homepage shows the initial empty state. The examples below use invented data and simulated API responses, not a live model run.*
 
 ## See what you can do
 
@@ -38,6 +42,8 @@ Model-backed organization requires your own provider configuration. You choose a
 
 ## Quick start
 
+The desktop launcher targets Windows x64 and macOS Apple Silicon. See [desktop builds and data handling](docs/desktop.md). The commands below remain available for the local browser version.
+
 Requires Python 3.10 or later.
 
     git clone https://github.com/jialeiliu-research/SelfOS.git
@@ -56,14 +62,19 @@ On macOS or Linux:
 
 Open http://127.0.0.1:7070 and follow account and source setup. Start with an empty directory and a small sample. See [first-run onboarding](docs/first-run-onboarding.md) and [invented examples](examples/synthetic/README.md).
 
+Keep the terminal open while using SelfOS; press Ctrl+C there to stop it. Add `--no-browser` to start without opening a browser. If port 7070 is occupied, choose another `--port` and open the address printed by the server; `--port 0` chooses an available port. SelfOS supports a single-user local deployment on loopback, not a public hosted service.
+
+The first login sets a password of at least 12 characters. Credentials are shared by SelfOS instances under the same OS account, independently of `--root`; a new vault does not create a separate account. Keep your data directory when upgrading, and use the same absolute `--root` on every restart. For password recovery, run `python -m selfos auth reset --root /path/to/my-selfos` with the same virtual-environment Python as the server. See [authentication](docs/authentication.md).
+
 ## Development and verification
 
-    python -m pip install -r requirements-dev.txt
+    python -m pip install -e . -r requirements-dev.txt
     python -m pytest --check-tier-inventory -m "not integration and not browser" -q
     python tools/test_publication_guard.py
     python tools/publication_guard.py --history HEAD
 
 Required CI checks fast unit/contract tests and publication safety. Separate scheduled/manual workflows cover heavy integration and native browsers. See [testing](docs/testing.md) and [architecture](docs/backend-architecture.md).
+Use the virtual-environment Python from the quick start for these commands as well.
 
 To reproduce screenshots, install Playwright in a development environment and run:
 

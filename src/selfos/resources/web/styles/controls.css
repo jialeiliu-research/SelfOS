@@ -86,3 +86,41 @@ body #import-publication button,body #knowledge-quality button,.onboarding-welco
 }
 body #app-settings :is(.settings-action,.settings-close) { border:1px solid var(--control-line); border-radius:var(--radius-control); background:var(--soft); color:var(--text); }
 body #app-settings button.settings-signout { color:var(--red); }
+
+/* One control treatment across the dashboard and feature dialogs. */
+body :is(dialog,#app-settings,.header-btns,.knowledge-actions,.knowledge-library,.auth-card,.modal,.onboarding-welcome,#import-publication,#knowledge-quality) button:not(.kb-card):not(.selfos-dismiss):not(.selfos-dialog-back) {
+  appearance:none; box-sizing:border-box; min-height:var(--button-height);
+  padding:9px 14px; border:1px solid var(--button-border); border-radius:var(--radius-control);
+  background:var(--panel); color:var(--text); font-family:var(--font-ui);
+  font-size:14px; font-weight:550; line-height:1.35; text-align:center;
+  vertical-align:middle; cursor:pointer; box-shadow:none;
+  transition:background-color var(--motion-fast),border-color var(--motion-fast),box-shadow var(--motion-fast);
+}
+body :is(dialog,#app-settings,.header-btns,.knowledge-actions,.knowledge-library,.auth-card,.modal,.onboarding-welcome,#import-publication,#knowledge-quality) button:not(.kb-card):not(.selfos-dismiss):not(.selfos-dialog-back):hover:not(:disabled) {
+  background:var(--button-hover); border-color:var(--control-line);
+}
+body :is(dialog,#app-settings,.header-btns,.knowledge-actions,.knowledge-library,.auth-card,.modal,.onboarding-welcome,#import-publication,#knowledge-quality) button:not(.kb-card):not(.selfos-dismiss):not(.selfos-dialog-back):active:not(:disabled) {
+  background:var(--button-active);
+}
+body :is(dialog,#app-settings,.header-btns,.knowledge-actions,.knowledge-library,.auth-card,.modal,.onboarding-welcome,#import-publication,#knowledge-quality) button:is([type=submit],.knowledge-primary,[data-product-intent=import],[data-selfos-action="onboarding.start"],[data-selfos-action="onboarding.open"],.modal-confirm,.progress-done-btn,.staging-apply-all,.chat-send):not(.modal-confirm-full):not(.selfos-dismiss):not(.selfos-dialog-back) {
+  background:var(--action-bg); color:var(--action-text); border-color:transparent;
+}
+body :is(dialog,#app-settings,.header-btns,.knowledge-actions,.knowledge-library,.auth-card,.modal,.onboarding-welcome,#import-publication,#knowledge-quality) button:is([type=submit],.knowledge-primary,[data-product-intent=import],[data-selfos-action="onboarding.start"],[data-selfos-action="onboarding.open"],.modal-confirm,.progress-done-btn,.staging-apply-all,.chat-send):not(.modal-confirm-full):not(.selfos-dismiss):not(.selfos-dialog-back):hover:not(:disabled) {
+  background:var(--button-primary-hover); border-color:transparent;
+}
+body :is(dialog,#app-settings,.header-btns,.knowledge-actions,.knowledge-library,.auth-card,.modal,.onboarding-welcome,#import-publication,#knowledge-quality) button:not(.kb-card):not(.selfos-dismiss):not(.selfos-dialog-back):disabled {
+  opacity:.45; cursor:not-allowed; box-shadow:none;
+}
+body .auth-card #auth-submit { background:var(--action-bg); color:var(--action-text); border-color:transparent; }
+body :is(dialog,#app-settings,.header-btns,.knowledge-actions,.knowledge-library,.auth-card,.modal,.onboarding-welcome,#import-publication,#knowledge-quality) button[aria-pressed=true]:not(.kb-card):not(.selfos-dismiss):not(.selfos-dialog-back) {
+  background:var(--blue-light); color:var(--text-accent); border-color:var(--text-accent);
+}
+body #app-settings button.settings-signout:not(.selfos-dismiss):not(.selfos-dialog-back) { color:var(--red); }
+body :is(dialog,#app-settings) :is(footer,.schedule-actions,.center-actions,.modal-actions,.staging-actions) { gap:10px; }
+body #model-settings form > button { margin:6px 6px 0 0; }
+body #onboarding-dialog section > button { margin:4px 6px 4px 0; }
+@media(max-width:600px) {
+  :root { --button-height:44px; }
+  body :is(dialog,#app-settings,.modal) :is(footer,.schedule-actions,.center-actions,.modal-actions,.staging-actions) { flex-wrap:wrap; }
+}
+@media(prefers-reduced-motion:reduce) { button { transition:none!important; } }

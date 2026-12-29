@@ -45,3 +45,12 @@ vault/.knowledge_policy_guard/
 *.pfx
 *.sqlite*
 *.db
+
+# Native desktop build products
+desktop/node_modules/
+desktop/dist/
+desktop/backend-dist/
+desktop/backend-build/
+desktop/src-tauri/target/
+desktop/src-tauri/binaries/
+desktop/src-tauri/icons/

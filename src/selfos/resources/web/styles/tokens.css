@@ -10,6 +10,8 @@
   --radius:24px; --radius-control:12px; --radius-compact:10px; --radius-card:18px;
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px;
   --motion-fast:.18s; --focus-width:3px; --focus-offset:3px;
+  --button-height:40px; --button-border:#b8c1cc; --button-hover:#f0f3f7;
+  --button-active:#e4eaf2; --button-primary-hover:#005bbd;
   --login-background:radial-gradient(ellipse at 10% 0%,#e8f0ff,transparent 55%),var(--bg);
   color-scheme:light;
 }
@@ -18,6 +20,8 @@
   --surface:rgba(38,38,40,.9); --panel:#262628; --soft:#303033;
   --line:rgba(142,170,216,.13); --control-line:#70839f;
   --text-accent:#82b6ff; --blue-light:#24466d; --red:#ff8792; --focus:#82b6ff;
+  --button-border:#626b79; --button-hover:#343940; --button-active:#414956;
+  --button-primary-hover:#005bbd;
   --shadow:0 20px 60px rgba(0,0,0,.26);
   --login-background:var(--bg);
   color-scheme:dark;

@@ -1,10 +1,14 @@
 # SelfOS
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 [English](README.md) · [安全说明](SECURITY.md) · [贡献指南](CONTRIBUTING.md)
 
 SelfOS 将你选定的 AI 对话和文档整理为本地、可追溯来源的知识工作区。先选择来源并预览小样本，再明确启动模型处理。你可以浏览整理后的知识，并查看对应原文。
 
-*截图展示真实界面，使用虚构数据与模拟 API 响应，不是一次真实模型运行。*
+![SelfOS 首页：初次使用的空白知识工作区](docs/images/homepage.png)
+
+*首页截图展示初次使用的空数据状态。下方功能示例使用虚构数据与模拟 API 响应，不是一次真实模型运行。*
 
 ## 功能示例
 
@@ -38,6 +42,8 @@ SelfOS 将你选定的 AI 对话和文档整理为本地、可追溯来源的知
 
 ## 快速开始
 
+桌面启动器面向 Windows x64 和 macOS Apple Silicon。参见[桌面构建与数据说明](docs/desktop.md)。以下命令继续用于本机浏览器版。
+
 需要 Python 3.10 或更高版本。
 
     git clone https://github.com/jialeiliu-research/SelfOS.git
@@ -56,14 +62,19 @@ macOS 或 Linux：
 
 打开 http://127.0.0.1:7070，按指引设置账户与来源。从空目录和小样本开始。参见[首次使用](docs/first-run-onboarding.md)及[虚构示例](examples/synthetic/README.md)。
 
+使用期间保持终端运行，在该终端按 Ctrl+C 停止服务。添加 `--no-browser` 可避免自动打开浏览器。若 7070 端口已占用，指定其他 `--port` 并打开服务实际输出的地址；`--port 0` 会选择可用端口。SelfOS 支持单用户、本机回环地址部署，不是公共托管服务。
+
+首次登录设置至少 12 个字符的密码。同一操作系统账户启动的 SelfOS 实例共享凭据，凭据不由 `--root` 隔离；新建知识库不会创建独立账户。升级时保留数据目录，每次重启使用同一绝对 `--root`。恢复密码时，使用启动服务的虚拟环境 Python 执行 `python -m selfos auth reset --root /path/to/my-selfos`。参见[认证说明](docs/authentication.md)。
+
 ## 开发与验证
 
-    python -m pip install -r requirements-dev.txt
+    python -m pip install -e . -r requirements-dev.txt
     python -m pytest --check-tier-inventory -m "not integration and not browser" -q
     python tools/test_publication_guard.py
     python tools/publication_guard.py --history HEAD
 
 必需 CI 检查快速单元与契约测试及发布安全。重型集成和原生浏览器检查由独立的定时或手动工作流执行。参见[测试说明](docs/testing.md)与[架构](docs/backend-architecture.md)。
+上述命令也应使用快速开始中虚拟环境的 Python。
 
 在开发环境安装 Playwright 后，可重新生成截图：
 

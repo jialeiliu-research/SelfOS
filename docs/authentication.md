@@ -13,11 +13,13 @@ and does not scan knowledge or call a model. No terminal command is needed for f
 If authentication was previously established and credentials are missing or damaged, recover
 the password in the local terminal:
 
-    python -m selfos auth reset
+    python -m selfos auth reset --root /path/to/my-selfos
 
 Type RESET and enter/confirm the new password through the hidden terminal prompts. Do not put
 passwords in command arguments. The command preserves knowledge and invalidates existing
 sessions. No browser reset endpoint is provided. Run it under the same OS account as the server.
+Use the same virtual-environment Python and data root as the server. Credentials are shared
+by the OS account, but the root selects the vault whose authentication marker is maintained.
 
 ## Storage and sessions
 

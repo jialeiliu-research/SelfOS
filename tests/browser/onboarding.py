@@ -76,7 +76,7 @@ def run_case(browser, output, locale, package):
                 assert passing.value.status == 200
                 assert json.loads((root / '.selfos-model.json').read_text())['api_key'] == 'synthetic-fixture-key'
                 credentials = (root / '.selfos-model.json').read_bytes()
-                page.locator('#model-settings button[data-i18n="ui.model.close"]').click()
+                page.locator('#model-settings .selfos-dialog-back').click()
                 page.locator('#onboarding-dialog').wait_for(state='visible')
             page.locator('#onboarding-next').click()
             calls_before_sample = len(model.requests)
