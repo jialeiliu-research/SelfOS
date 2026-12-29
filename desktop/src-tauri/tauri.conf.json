@@ -4,5 +4,5 @@
   "identifier": "io.github.jialeiliuresearch.selfos",
   "build": {"beforeDevCommand":"npm run dev","devUrl":"http://127.0.0.1:1420","beforeBuildCommand":"npm run build","frontendDist":"../dist"},
   "app": {"windows":[],"security": {"csp":"default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:"}},
-  "bundle": {"active":true,"targets":["nsis","dmg"],"externalBin":["binaries/selfos-backend"],"icon":["icons/icon.png","icons/icon.ico","icons/icon.icns"],"macOS":{"minimumSystemVersion":"11.0"}}
+  "bundle": {"active":true,"targets":["nsis","dmg"],"externalBin":["binaries/selfos-backend"],"icon":["icons/icon.png","icons/icon.ico","icons/icon.icns"],"macOS":{"minimumSystemVersion":"11.0"},"license":"MIT","licenseFile":"../../LICENSE","resources":{"../../LICENSE":"LICENSE"}}
 }
