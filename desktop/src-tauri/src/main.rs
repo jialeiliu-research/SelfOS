@@ -28,10 +28,15 @@ fn launch_backend(app: tauri::AppHandle, state: State<'_, Runtime>) -> Result<St
         if matches!(child.try_wait(), Ok(None)) { if let Some(ref url) = backend.endpoint { return Ok(url.clone()); } }
     }
     stop(&mut backend);
-    let root = app.path().app_data_dir().map_err(|_| "Data directory unavailable")?.join("data");
+    let directory = app.path().app_data_dir().map_err(|_| "Data directory unavailable")?;
+    let root = directory.join("data");
+    let port_file = directory.join("service-port");
+    let preferred = std::fs::read_to_string(&port_file).ok().and_then(|p| p.trim().parse::<u16>().ok()).filter(|p| *p > 0).unwrap_or(0);
+    let ports = if preferred == 0 { vec![0] } else { vec![preferred, 0] };
     let binary = std::env::current_exe().map_err(|_| "Application path unavailable")?.parent().ok_or("Application path unavailable")?.join(if cfg!(windows) { "selfos-backend.exe" } else { "selfos-backend" });
-    let mut command = Command::new(binary);
-    command.arg("--root").arg(root).args(["--port", "0", "--no-browser"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
+    for port in ports {
+    let mut command = Command::new(&binary);
+    command.arg("--root").arg(&root).arg("--port").arg(port.to_string()).arg("--no-browser").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
     #[cfg(windows)] { use std::os::windows::process::CommandExt; command.creation_flags(0x08000000); }
     let mut child = command.spawn().map_err(|_| "Bundled local service could not start")?;
     let output = child.stdout.take().ok_or("Local service output unavailable")?;
@@ -43,9 +48,16 @@ fn launch_backend(app: tauri::AppHandle, state: State<'_, Runtime>) -> Result<St
     });
     backend.child = Some(child);
     match receiver.recv_timeout(Duration::from_secs(45)) {
-        Ok(url) => { backend.endpoint = Some(url.clone()); Ok(url) },
-        Err(_) => { stop(&mut backend); Err("Local service did not become ready".into()) }
+        Ok(url) => {
+            let port = url.trim_start_matches("http://localhost:").trim_end_matches('/');
+            let _ = std::fs::write(&port_file, port);
+            backend.endpoint = Some(url.clone());
+            return Ok(url);
+        },
+        Err(_) => { stop(&mut backend); }
     }
+    }
+    Err("Local service did not become ready".into())
 }
 
 #[cfg(test)]
