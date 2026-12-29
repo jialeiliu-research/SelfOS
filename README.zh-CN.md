@@ -42,6 +42,8 @@ SelfOS 将你选定的 AI 对话和文档整理为本地、可追溯来源的知
 
 ## 快速开始
 
+桌面启动器面向 Windows x64 和 macOS Apple Silicon。参见[桌面构建与数据说明](docs/desktop.md)。以下命令继续用于本机浏览器版。
+
 需要 Python 3.10 或更高版本。
 
     git clone https://github.com/jialeiliu-research/SelfOS.git

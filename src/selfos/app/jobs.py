@@ -4,6 +4,7 @@ import re
 import threading
 import os
 import sys
+import subprocess
 import tempfile
 import uuid
 from pathlib import Path
@@ -56,7 +57,17 @@ def child_environment():
     current = environment.get('PYTHONPATH', '')
     environment['PYTHONPATH'] = package_parent + (os.pathsep + current if current else '')
     environment['PYTHONIOENCODING'] = 'utf-8'
+    if getattr(sys, 'frozen', False):
+        environment['PYINSTALLER_RESET_ENVIRONMENT'] = '1'
     return environment
+
+
+def worker_options():
+    # Background workers must not inherit the desktop parent's control pipe.
+    options = {'stdin': subprocess.DEVNULL}
+    if os.name == 'nt' and getattr(sys, 'frozen', False):
+        options['creationflags'] = subprocess.CREATE_NO_WINDOW
+    return options
 
 def knowledge_run_status(run_state, lock):
     """Return only public, ephemeral task metadata; never expose process or paths."""
