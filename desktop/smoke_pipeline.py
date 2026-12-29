@@ -16,6 +16,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('binary', type=Path)
     args = parser.parse_args()
+    help_result = subprocess.run([str(args.binary.resolve()), '-u', '-m', 'selfos', 'knowledge', '--help'], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30)
+    assert help_result.returncode == 0 and '--onboarding-preview' in help_result.stdout, help_result.stderr
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tests/browser'))
     from integration_fixture import ModelFixture, create_profile
     with tempfile.TemporaryDirectory(prefix='selfos-frozen-pipeline-') as directory, ModelFixture() as model:
@@ -55,7 +57,10 @@ def main():
                             if not line: break
                             chunks.append(line)
                             if line.startswith(b'data: ') and json.loads(line[6:]).get('done'): break
-                        else: raise TimeoutError('Synthetic import exceeded its absolute deadline: ' + b''.join(chunks[-8:]).decode('utf-8', errors='replace'))
+                        else:
+                            events = [chunk for chunk in chunks if chunk.startswith(b'data: ')]
+                            _, run, _ = request('/__knowledge_run__')
+                            raise TimeoutError('Synthetic import exceeded its absolute deadline; model requests=' + str(len(model.requests)) + '; run=' + run.decode('utf-8', errors='replace') + '; events=' + b''.join(events[-8:]).decode('utf-8', errors='replace'))
                         return response.code, b''.join(chunks), response.headers
                     return response.code, response.read(), response.headers
             assert request('/__knowledge__')[0] == 401

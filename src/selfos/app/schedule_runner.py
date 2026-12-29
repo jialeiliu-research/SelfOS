@@ -75,7 +75,7 @@ class Scheduler:
                 cmd=jobs.command('knowledge',runtime.ROOT,'--vault',str(runtime.VAULT),
                     '--schedule-preview',work['id'],'--stop-file',str(marker),'--workers','1')
                 process=runtime.subprocess.Popen(cmd,stdout=runtime.subprocess.PIPE,stderr=runtime.subprocess.STDOUT,
-                    text=True,encoding='utf-8',errors='replace',cwd=str(runtime.ROOT),bufsize=1,env=jobs.child_environment())
+                    text=True,encoding='utf-8',errors='replace',cwd=str(runtime.ROOT),bufsize=1,env=jobs.child_environment(),**jobs.worker_options())
                 jobs.attach_job(runtime.KNOWLEDGE_RUN,runtime.KNOWLEDGE_RUN_LOCK,owner['job_id'],process)
                 for _ in runtime._process_lines(process,runtime._knowledge_run_line):
                     if self.shutdown.is_set(): marker.touch()

@@ -226,7 +226,7 @@ class DashboardRoutes:
                     return self._send_json(403, {"error": "Knowledge import must be started from the local SelfOS dashboard"})
             qs = parse_qs(parsed.query, keep_blank_values=True)
             full = qs.get("full", ["0"])[0] == "1"
-            from selfos.app.jobs import command, child_environment
+            from selfos.app.jobs import command, child_environment, worker_options
             cmd = command('knowledge' if knowledge else 'harvest', self.runtime.ROOT)
             if knowledge:
                 cmd.extend(['--vault', str(self.runtime.VAULT)])
@@ -288,7 +288,7 @@ class DashboardRoutes:
                 proc = self.runtime.subprocess.Popen(
                     cmd, stdout=self.runtime.subprocess.PIPE, stderr=self.runtime.subprocess.STDOUT,
                     text=True, encoding="utf-8", errors="replace", cwd=str(self.runtime.ROOT),
-                    bufsize=1, env=child_environment()
+                    bufsize=1, env=child_environment(), **worker_options()
                 )
                 if knowledge:
                     attach_job(self.runtime.KNOWLEDGE_RUN, self.runtime.KNOWLEDGE_RUN_LOCK, owner['job_id'], proc)
