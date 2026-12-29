@@ -42,8 +42,6 @@ Model-backed organization requires your own provider configuration. You choose a
 
 ## Quick start
 
-The desktop launcher targets Windows x64 and macOS Apple Silicon. See [desktop builds and data handling](docs/desktop.md). The commands below remain available for the local browser version.
-
 Requires Python 3.10 or later.
 
     git clone https://github.com/jialeiliu-research/SelfOS.git
