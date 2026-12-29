@@ -19,7 +19,7 @@ selfos-auth = "selfos.app.cli:auth"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"selfos.resources" = ["locales/*/*.json", "templates/*.md", "skills/digest/*.md", "web/manifest.json", "web/templates/*.html", "web/styles/*.css", "web/scripts/*.js"]
+"selfos.resources" = ["locales/*/*.json", "templates/*.md", "skills/digest/*.md", "web/manifest.json", "web/templates/*.html", "web/styles/*.css", "web/scripts/*.js", "react/index.html", "react/manifest.json", "react/assets/*.js", "react/assets/*.css"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

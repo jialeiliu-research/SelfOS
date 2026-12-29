@@ -8,6 +8,8 @@ from pathlib import Path
 class DashboardRoutes:
     def do_GET(self):
         if not self._local_request():return self._send_json(403,{'error':'Use the local SelfOS dashboard'})
+        from selfos.web.react_ui import serve_react
+        if serve_react(self):return
         if not self._auth_guard():return
         if self.path=='/__navigation_state__':
             from selfos.app.navigation_state import navigation_state
@@ -180,11 +182,13 @@ class DashboardRoutes:
         if self.path == '/__model_settings__':
             from selfos.providers.settings import public_config
             return self._send_json(200, public_config(self.runtime.ROOT))
-        if self.path in ("/", "/dashboard.html", "/life"):
+        if self.path in ("/", "/dashboard.html", "/life", "/legacy", "/react"):
             if self.runtime.DASHBOARD.exists():
                 body = self.runtime.DASHBOARD.read_bytes()
                 from selfos.web.rendering.dashboard_response import dashboard_response
                 body=dashboard_response(body, detail=self.path == '/life')
+                if self.path == '/legacy':
+                    body=body.replace(b'<body>', b'<body><a href="/" style="display:block;padding:16px;text-align:center">SelfOS Home / &#36820;&#22238;&#39318;&#39029; &rarr;</a>', 1)
                 from selfos.app.navigation_state import navigation_state
                 from selfos.web.rendering.navigation import navigation_markers
                 try:

@@ -7,6 +7,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit, urlencode
 from selfos.providers.settings import load_config
 from selfos.providers.settings import proxy_info
+from selfos.providers import responses
 
 def adapt_request(request, config):
     body=json.loads(request.data)
@@ -16,6 +17,10 @@ def adapt_request(request, config):
     if config['provider']=='anthropic':
         endpoint=base+('/messages' if base.endswith('/v1') else '/v1/messages')
         headers.update({'x-api-key':config['api_key'],'anthropic-version':'2023-06-01'})
+    elif responses.uses_responses(config):
+        endpoint=base+'/responses'
+        body=responses.adapt_body(body)
+        if config['api_key']: headers['Authorization']='Bearer '+config['api_key']
     else:
         endpoint=base+'/chat/completions'
         messages=body['messages']
@@ -35,6 +40,7 @@ def adapt_request(request, config):
 
 def normalize_response(data, provider):
     if provider=='anthropic': return data
+    if isinstance(data,dict) and ('output' in data or data.get('object')=='response'): return responses.normalize(data)
     choice=data['choices'][0]; msg=choice['message']; content=[]
     if msg.get('content'): content.append({'type':'text','text':msg['content']})
     for t in msg.get('tool_calls') or []:
@@ -62,7 +68,8 @@ def request_opener(root, budget=None):
                     ticket=effective_budget.claim()
             with opener.open(req,timeout=timeout) as response: data=json.loads(response.read())
             if hasattr(effective_budget,'observe'):
-                effective_budget.observe(ticket,data,config['provider'])
+                observed=responses.usage_for_observer(data) if responses.uses_responses(config) else data
+                effective_budget.observe(ticket,observed,config['provider'])
             return io.BytesIO(json.dumps(normalize_response(data,config['provider'])).encode())
         except Exception as error:
             if ticket is not None and hasattr(effective_budget,'fail'):

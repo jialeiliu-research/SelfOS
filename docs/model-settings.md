@@ -20,6 +20,12 @@ identifier offered by the service. Knowledge extraction requires function/tool c
 compatibility alone does not guarantee extraction quality. Existing source validation, retries,
 checkpoints and rollback still apply.
 
+GPT-6 model identifiers use the Responses API through the same OpenAI-compatible setting.
+Their endpoint must expose /responses. This preserves reasoning-enabled function calls instead
+of sending unsupported max_tokens or disabling reasoning. Other model identifiers retain Chat
+Completions. A local gateway uses its base URL (for example http://localhost:6655/openai/v1);
+the network proxy field is separate, and loopback gateways connect directly.
+
 **Load available models** reads model metadata using the current interface, base URL, key
 and proxy fields, including unsaved edits. It does not save settings or generate model output.
 Select a returned model to fill the model name, or keep entering a name manually. Blank keys
@@ -44,7 +50,7 @@ are never returned to the page.
 
 ## Local configuration
 
-Settings and the API key live in `.selfos-model.json` under the selected `--root` data directory, outside the vault and
+Settings and the API key live in `.selfos-model.json` beside the scripts, outside the vault and
 knowledge backups. This file and temporary save files are ignored by Git. It is a local plaintext
 configuration file, not an encrypted credential store. The settings endpoint returns only whether
 a key exists. A blank key field preserves it; the clear checkbox removes it. Switching provider

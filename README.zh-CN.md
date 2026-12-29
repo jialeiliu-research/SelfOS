@@ -42,10 +42,14 @@ SelfOS 将你选定的 AI 对话和文档整理为本地、可追溯来源的知
 
 ## 快速开始
 
-需要 Python 3.10 或更高版本。
+需要 Python 3.10 或更高版本。从源码构建 React 界面还需要 Node.js 22 或更高版本；未构建前端的纯 Python 安装保留原界面。
 
     git clone https://github.com/jialeiliu-research/SelfOS.git
     cd SelfOS
+    cd frontend
+    npm ci
+    npm run build
+    cd ..
     python -m venv .venv
 
 Windows（PowerShell）：
@@ -65,6 +69,8 @@ macOS 或 Linux：
 首次登录设置至少 12 个字符的密码。同一操作系统账户启动的 SelfOS 实例共享凭据，凭据不由 `--root` 隔离；新建知识库不会创建独立账户。升级时保留数据目录，每次重启使用同一绝对 `--root`。恢复密码时，使用启动服务的虚拟环境 Python 执行 `python -m selfos auth reset --root /path/to/my-selfos`。参见[认证说明](docs/authentication.md)。
 
 ## 开发与验证
+
+首页、检索与详情、问答、模型设置和导入已迁移到 React。时间线、更正、隐私、调度与备份等高级功能通过“更多工具”（/legacy）访问。打包 Python wheel 或桌面后端前请先构建前端。参见[前端开发说明](frontend/README.md)。
 
     python -m pip install -e . -r requirements-dev.txt
     python -m pytest --check-tier-inventory -m "not integration and not browser" -q

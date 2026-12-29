@@ -47,6 +47,9 @@ vault/.knowledge_policy_guard/
 *.db
 
 # Native desktop build products
+frontend/node_modules/
+frontend/dist/
+src/selfos/resources/react/
 desktop/node_modules/
 desktop/dist/
 desktop/backend-dist/

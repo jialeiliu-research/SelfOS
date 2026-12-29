@@ -42,10 +42,14 @@ Model-backed organization requires your own provider configuration. You choose a
 
 ## Quick start
 
-Requires Python 3.10 or later.
+Requires Python 3.10 or later. The React interface also requires Node.js 22 or later to build from source. A Python-only checkout retains the classic interface.
 
     git clone https://github.com/jialeiliu-research/SelfOS.git
     cd SelfOS
+    cd frontend
+    npm ci
+    npm run build
+    cd ..
     python -m venv .venv
 
 On Windows (PowerShell):
@@ -65,6 +69,8 @@ Keep the terminal open while using SelfOS; press Ctrl+C there to stop it. Add `-
 The first login sets a password of at least 12 characters. Credentials are shared by SelfOS instances under the same OS account, independently of `--root`; a new vault does not create a separate account. Keep your data directory when upgrading, and use the same absolute `--root` on every restart. For password recovery, run `python -m selfos auth reset --root /path/to/my-selfos` with the same virtual-environment Python as the server. See [authentication](docs/authentication.md).
 
 ## Development and verification
+
+The homepage, search/detail, chat, model settings and import are React components. Timeline, corrections, privacy, scheduling and backups remain at **More tools** (/legacy). Build the frontend before packaging Python wheels or the desktop backend. See [frontend development](frontend/README.md).
 
     python -m pip install -e . -r requirements-dev.txt
     python -m pytest --check-tier-inventory -m "not integration and not browser" -q

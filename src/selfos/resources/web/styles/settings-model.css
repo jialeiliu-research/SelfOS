@@ -1,5 +1,5 @@
 
-#model-settings { margin:auto!important; background:var(--bg,#fff)!important; padding:64px 28px 28px!important; max-height:calc(100dvh - 40px); overflow:auto; box-shadow:0 24px 80px rgba(19,44,88,.2); }
+#model-settings { margin:auto!important; background:var(--bg,#fff)!important; padding:28px!important; max-height:calc(100vh - 40px); overflow:auto; box-shadow:0 24px 80px rgba(19,44,88,.2); }
 #model-settings::backdrop,#app-settings::backdrop { background:rgba(31,42,66,.3); backdrop-filter:blur(6px); }
 #model-settings h3 { font-size:22px; margin-bottom:14px; }
 #model-settings p { font-size:13px; line-height:1.6; margin:12px 0; }
@@ -8,6 +8,16 @@
 #model-settings button[type=submit] { background:var(--blue,#2474db); color:white; }
 #model-settings button:disabled { opacity:.5; cursor:wait; }
 #model-status { overflow-wrap:anywhere; color:var(--muted,#555); }
+#model-status[data-connection-state=success],#model-status[data-connection-state=failure],#model-status[data-connection-state=testing] { display:grid; grid-template-columns:18px minmax(0,1fr); gap:9px; align-items:start; padding:11px 13px; border:1px solid; border-radius:10px; }
+#model-status[data-connection-state=success] { color:#1d653d; background:#f1faf5; border-color:#cfe6d7; }
+#model-status[data-connection-state=failure] { color:#9b303b; background:#fff5f5; border-color:#eed7da; }
+#model-status[data-connection-state=testing] { color:#315d9b; background:#f2f6fc; border-color:#d8e3f2; }
+#model-status[data-connection-state=success]::before,#model-status[data-connection-state=failure]::before { content:""; width:18px; height:18px; margin-top:1px; background:center/18px 18px no-repeat; }
+#model-status[data-connection-state=success]::before { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d653d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E"); }
+#model-status[data-connection-state=failure]::before { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239b303b' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 9 6 6m0-6-6 6'/%3E%3C/svg%3E"); }
+#model-status[data-connection-state=testing]::before { content:""; box-sizing:border-box; width:17px; height:17px; margin-top:2px; border:1.7px solid #c8d8ec; border-top-color:#315d9b; border-radius:50%; animation:model-connection-spin .8s linear infinite; }
+@keyframes model-connection-spin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { #model-status[data-connection-state=testing]::before { animation:none; } }
 .model-discovery { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 #model-available { width:100%; min-width:0; }
 #model-list-status { width:100%; overflow-wrap:anywhere; color:var(--muted,#555); }
@@ -21,8 +31,6 @@
 #app-settings .settings-language-row { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:12px; font-size:14px; }
 #settings-language { max-width:60%; min-height:42px; padding:8px 12px}
 #app-settings .settings-action { display:block; box-sizing:border-box; width:100%; min-height:44px; text-align:left; padding:11px 14px; font:inherit; font-size:14px}
-body #app-settings button.settings-action:not(.selfos-dismiss):not(.selfos-dialog-back) { text-align:left; margin:4px 0; border-color:transparent; background:transparent; }
-body #app-settings button.settings-action:not(.selfos-dismiss):not(.selfos-dialog-back):hover { background:var(--button-hover); border-color:transparent; }
 #app-settings .settings-action:hover { background:var(--bg,#f7f8fa); border-color:var(--blue,#2474db); }
 #app-settings .settings-description { margin:8px 2px 0; font-size:12px; line-height:1.6; color:var(--muted,#555); overflow-wrap:anywhere; }
 #auth-account-buttons { display:flex; flex-direction:column; gap:10px; }
@@ -30,4 +38,3 @@ body #app-settings button.settings-action:not(.selfos-dismiss):not(.selfos-dialo
 #app-settings .settings-signout { color:var(--red,#c43e4b); }
 #app-settings .settings-footer { display:flex; justify-content:flex-end; border-top:1px solid var(--line,#ccc); padding-top:18px; }
 #app-settings .settings-close { min-height:44px; padding:10px 22px; font:inherit; font-size:14px}
-@media(max-width:600px) { #model-settings { padding:64px 20px 24px!important; } }

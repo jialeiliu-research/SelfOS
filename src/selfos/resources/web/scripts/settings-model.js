@@ -23,7 +23,12 @@ function changeModelProvider() {
   document.getElementById('model-name').value=openai?'gpt-4.1-mini':'claude-haiku-4-5-20251001';
   document.getElementById('model-key').value='';
 }
-function modelStatus(key,params={}){window.selfosI18n.bindText('model-status','ui.model.'+key,params);}
+function modelStatus(key,params={}){
+  const node=document.getElementById('model-status');
+  const state=key==='passed'?'success':key==='testing'?'testing':['connection_failed','request_failed'].includes(key)?'failure':'neutral';
+  node.dataset.connectionState=state;node.setAttribute?.('aria-busy',String(state==='testing'));
+  window.selfosI18n.bindText('model-status','ui.model.'+key,params);
+}
 function showCurrentModel(c) {
  window.selfosI18n.bindText('current-model','ui.model.current',()=>({provider:c.provider,model:c.model||window.selfosI18n.t('ui.model.default')}));
  modelStatus('proxy_status',()=>({source:c.proxy_source,proxy:JSON.stringify(c.effective_proxy),key:window.selfosI18n.t(c.has_api_key?'ui.model.configured':'ui.model.unconfigured')}));
@@ -37,6 +42,7 @@ async function modelRequest(url,body) {
 }
 let modelSettingsGeneration=0;
 let modelListGeneration=0;
+let modelConnectionGeneration=0;
 function modelDraft() {
   return {provider:document.getElementById('model-provider').value,base_url:document.getElementById('model-base').value,api_key:document.getElementById('model-key').value,clear_api_key:document.getElementById('model-clear-key').checked,proxy_mode:document.getElementById('model-proxy-mode').value,proxy_url:document.getElementById('model-proxy-url').value};
 }
@@ -49,10 +55,14 @@ function invalidateModelList() {
 }
 function modelDiscoveryDraftChanged(event) {
   if(['model-provider','model-base','model-key','model-clear-key','model-proxy-mode','model-proxy-url'].includes(event.target.id))invalidateModelList();
+  if(['model-provider','model-base','model-name','model-key','model-clear-key','model-proxy-mode','model-proxy-url'].includes(event.target.id)){
+    ++modelConnectionGeneration;
+    if(document.getElementById('model-status').dataset.connectionState!=='neutral')modelStatus('settings_changed');
+  }
 }
 function chooseAvailableModel() {
   const select=document.getElementById('model-available');
-  if(select.value)document.getElementById('model-name').value=select.value;
+  if(select.value){document.getElementById('model-name').value=select.value;modelDiscoveryDraftChanged({target:document.getElementById('model-name')});}
 }
 async function loadAvailableModels() {
   const dialog=document.getElementById('model-settings'),button=document.getElementById('model-load-models');
@@ -77,6 +87,9 @@ async function loadAvailableModels() {
 async function openModelSettings() {
   invalidateModelList();
   const generation=++modelSettingsGeneration;
+  ++modelConnectionGeneration;
+  document.getElementById('model-status').dataset.connectionState='neutral';
+  document.getElementById('model-status').setAttribute?.('aria-busy','false');
   document.getElementById('model-settings').dataset.selfosCloseIntent='';
   document.getElementById('model-settings').showModal();
   const controls=[...document.querySelector('#model-settings form').querySelectorAll('input,select,button:not([data-i18n="ui.model.close"])')];
@@ -95,14 +108,17 @@ async function openModelSettings() {
 async function saveModelSettings(test) {
   const form=document.querySelector('#model-settings form');if(!form.reportValidity())return;
   const generation=modelSettingsGeneration;
+  const attempt=++modelConnectionGeneration;
+  const current=()=>generation===modelSettingsGeneration&&attempt===modelConnectionGeneration&&document.getElementById('model-settings').open;
   invalidateModelList();
   const buttons=[...form.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+  modelStatus(test?'testing':'saving');
   try {
     const c=await modelRequest('/__model_settings__',{provider:document.getElementById('model-provider').value,base_url:document.getElementById('model-base').value,model:document.getElementById('model-name').value,api_key:document.getElementById('model-key').value,clear_api_key:document.getElementById('model-clear-key').checked,proxy_mode:document.getElementById('model-proxy-mode').value,proxy_url:document.getElementById('model-proxy-url').value});
-    if(generation!==modelSettingsGeneration)return;
+    if(!current())return;
     document.getElementById('model-key').value='';document.getElementById('model-clear-key').checked=false;showCurrentModel(c);
-    if(test){modelStatus('testing');const r=await modelRequest('/__model_test__',{});if(generation===modelSettingsGeneration)modelStatus(r.ok?'passed':'request_failed');}
-  }catch(e){if(generation===modelSettingsGeneration)modelStatus('request_failed');}
+    if(test){modelStatus('testing');const r=await modelRequest('/__model_test__',{});if(current())modelStatus(r.ok===true?'passed':'connection_failed');}
+  }catch(e){if(current())modelStatus(test?'connection_failed':'request_failed');}
   finally{if(generation===modelSettingsGeneration)buttons.forEach(b=>b.disabled=false);}
 }
 function init(document){
@@ -153,12 +169,13 @@ function init(document){
   const languageButton=document.getElementById('lang-toggle');
   if(languageButton){languageButton.hidden=true;languageButton.style.display='none';document.getElementById('app-settings').append(languageButton);}
   const generation=modelSettingsGeneration;
-  modelRequest('/__model_settings__').then(c=>{if(generation===modelSettingsGeneration)showCurrentModel(c);}).catch(()=>{if(generation===modelSettingsGeneration)window.selfosI18n.bindText('current-model','ui.model.start_server');});
+  const connectionGeneration=modelConnectionGeneration;
+  modelRequest('/__model_settings__').then(c=>{if(generation===modelSettingsGeneration&&connectionGeneration===modelConnectionGeneration)showCurrentModel(c);}).catch(()=>{if(generation===modelSettingsGeneration)window.selfosI18n.bindText('current-model','ui.model.start_server');});
 }
 function teardown(){
   remountDraft={values:Object.fromEntries(draftFields.map(id=>[id,document.getElementById(id).value])),modelOpen:document.getElementById('model-settings').open,appOpen:document.getElementById('app-settings').open};
   document.getElementById('model-key').value='';document.getElementById('model-clear-key').checked=false;
-  ++modelSettingsGeneration;++modelListGeneration;
+  ++modelSettingsGeneration;++modelListGeneration;++modelConnectionGeneration;
   for(const request of requests)request.abort();requests.clear();
   cleanups.splice(0).reverse().forEach(cleanup=>cleanup());modelClosed.clear();
 }

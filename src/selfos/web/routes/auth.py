@@ -52,7 +52,7 @@ class AuthRoutes:
             from selfos.web.rendering.auth import login_page
             self._send(200,login_page().encode(),'text/html; charset=utf-8');return False
         if auth.authenticated(token):return True
-        if self.command=='GET' and path in ('/','/dashboard.html','/life'):
+        if self.command=='GET' and path in ('/','/dashboard.html','/life','/legacy','/react'):
             from selfos.web.rendering.auth import login_page
             self._send(200,login_page().encode(),'text/html; charset=utf-8')
         else:self._send_json(401,{'error':'Login required.','error_code':'login_required'})
