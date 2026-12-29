@@ -21,7 +21,7 @@ jobs:
           - runner: windows-latest
             target: x86_64-pc-windows-msvc
             bundles: nsis
-          - runner: macos-15
+          - runner: macos-26
             target: aarch64-apple-darwin
             bundles: dmg
     runs-on: ${{ matrix.runner }}
@@ -54,8 +54,10 @@ jobs:
         run: |
           if [[ '${{ runner.os }}' == 'Windows' ]]; then
             python desktop/smoke_backend.py desktop/backend-dist/selfos-backend.exe
+            python desktop/smoke_pipeline.py desktop/backend-dist/selfos-backend.exe
           else
             python desktop/smoke_backend.py desktop/backend-dist/selfos-backend
+            python desktop/smoke_pipeline.py desktop/backend-dist/selfos-backend
           fi
       - name: Generate application icons
         working-directory: desktop

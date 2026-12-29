@@ -1,5 +1,4 @@
 """Packaged service with parent-owned lifetime; no user commands are accepted."""
-import os
 import signal
 import sys
 import threading
@@ -27,7 +26,8 @@ def main():
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, shutdown)
     threading.Thread(target=parent_lifetime, daemon=True).start()
-    from selfos.web.server import main as serve
+    # The CLI selects SELFOS_ROOT before importing root-dependent modules.
+    from selfos.app.cli import serve
     try:
         serve()
     except KeyboardInterrupt:
