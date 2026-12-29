@@ -21,7 +21,11 @@ The desktop application uses the platform application-data directory for `io.git
 
 The launcher does not provide arbitrary shell commands or native capabilities to the loopback knowledge page. Navigation stays within the local app and its own service origin. Model-backed operations still require your explicit action and provider configuration.
 
+The launcher remembers its service port and reuses it when available, keeping the browser origin stable for language and theme preferences. If another process occupies that port, it selects and remembers a new one.
+
 启动器不向知识页面提供任意命令执行或原生权限；窗口导航限定于本地应用和自身服务地址。模型操作仍需要明确启动并配置供应商。
+
+启动器记住服务端口并在可用时复用，使语言和主题偏好的浏览器存储保持稳定；若端口被其他进程占用，则选择并记住新的端口。
 
 ## Native build / 本机构建
 
