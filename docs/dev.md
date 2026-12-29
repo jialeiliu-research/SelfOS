@@ -41,6 +41,7 @@ dashboard.html 是本地生成页面，已由 Git 忽略。vault 中的知识、
     python -m selfos knowledge --restore RUN_ID
 
 显式 --root 决定模型配置位置，--vault 可以独立选择知识库。来源校验、分类、并发、增量整理、停止续跑及恢复逻辑见[整理指南](knowledge-import.md)。
+上面的知识命令均需添加与服务启动时相同的绝对 `--root /path/to/my-selfos`，避免当前工作目录选择另一份数据。
 
 ## Harvest 与 staging
 
@@ -50,19 +51,22 @@ dashboard.html 是本地生成页面，已由 Git 忽略。vault 中的知识、
     python -m selfos harvest --full
 
 Harvest 读取本地对话并生成 digest，也提供评分、页面生成和模型辅助 staging。知识库一键整理和 Harvest 是不同的工作流。手工 Agent 提案仍通过 staging 审核，参考[Agent 接入](agent-integration.md)。
+上面的 Harvest 命令同样需添加服务使用的绝对 `--root /path/to/my-selfos`。
 
 ## HTTP 与认证
 
 服务仅绑定 localhost。页面及 API 由认证和本地请求检查保护；认证接口、密码存储及本地恢复见[认证说明](authentication.md)。恢复命令：
 
-    python -m selfos auth reset
+    python -m selfos auth reset --root /path/to/my-selfos
 
 知识浏览、来源和设置由 /__knowledge__、/__knowledge_item__、/__knowledge_source__、/__knowledge_settings__ 提供。/__knowledge_stream__ 和 /__harvest_stream__ 使用 SSE；/__knowledge_stop__ 请求协作停止。模型及网络设置见[配置说明](model-settings.md)。
 
 ## 验证
 
-    python -m pip install pytest
-    python -m pytest -q
+    python -m pip install -e . -r requirements-dev.txt
+    python -m pytest --check-tier-inventory -m "not integration and not browser" -q
+
+使用同一虚拟环境的 Python。重型集成测试和原生浏览器测试的依赖与运行方式见[测试说明](testing.md)。
 
 测试使用合成对话和临时知识库。冻结文件保持原样，其历史导入名仅存在于 evals/adapters。评测通过以下入口启动：
 

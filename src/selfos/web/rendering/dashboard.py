@@ -153,8 +153,6 @@ def generate_dashboard(vault: Path, scores: dict | None = None) -> Path:
     html = integrate_overall(html)
     from selfos.web.rendering.product_layout import simplify_dashboard
     html = simplify_dashboard(html)
-    from selfos.web.rendering.tasks import integrate_tasks
-    html = integrate_tasks(html)
     out.write_text(html, encoding="utf-8")
     return out
 

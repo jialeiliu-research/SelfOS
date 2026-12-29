@@ -47,7 +47,6 @@ class ActionsRoutes:
             return self._upload_post()
         if not self._local_request():return self._send_json(403,{'error':'Use the local SelfOS dashboard'})
         if not self._auth_guard():return
-        if self.path=='/__tasks__':return self._tasks_post()
         if self.path=='/__knowledge_relationships__':return self._relationships_post()
         if self.path=='/__knowledge_schedule__': return self._schedule_post()
         if self.path == '/__knowledge_qa__':

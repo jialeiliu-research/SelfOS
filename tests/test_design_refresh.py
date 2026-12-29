@@ -85,3 +85,21 @@ def test_library_refresh_preserves_custom_owned_neighbor():
         page=refresh_library(page)
         assert custom in page
         assert page.count('<script data-selfos-module="knowledge"')==1
+
+
+def test_cached_refresh_removes_retired_component_and_preserves_stored_data(tmp_path):
+    from selfos.web.rendering.refresh import refresh_dashboard
+    artifact=tmp_path/'vault/.knowledge_tasks/retained/brief.md'
+    artifact.parent.mkdir(parents=True)
+    artifact.write_bytes(b'Existing user artifact')
+    custom='<script data-selfos-module="custom">window.preserve=true;</script>'
+    old='<button id="tasks-open">Tasks</button><!-- selfos-tasks-start --><dialog id="tasks-dialog">Old component</dialog><script data-selfos-module="tasks">oldTaskModule()</script><!-- selfos-tasks-end -->'
+    page='<html><head></head><body><p>Existing dashboard state</p>'+old+custom+'</body></html>'
+    original=page
+    for _ in range(2):
+        page=refresh_dashboard(page)
+        assert 'tasks-open' not in page and 'tasks-dialog' not in page
+        assert 'data-selfos-module="tasks"' not in page
+        assert 'Existing dashboard state' in page and custom in page
+        assert artifact.read_bytes()==b'Existing user artifact'
+    assert 'tasks-open' in original

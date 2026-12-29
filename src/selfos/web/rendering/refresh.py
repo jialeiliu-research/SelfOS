@@ -63,6 +63,13 @@ def _upgrade_scoped_actions(page):
 
 
 def refresh_dashboard(page):
+    # Retire the old Tasks injection when serving a saved dashboard.
+    # This is a response-only migration; stored task artifacts stay untouched.
+    page = re.sub(r'<!-- selfos-tasks-start -->.*?<!-- selfos-tasks-end -->', '', page, flags=re.S)
+    page = re.sub(r'<button\b[^>]*\bid=["\']tasks-open["\'][^>]*>.*?</button>', '', page, flags=re.S)
+    page = re.sub(r'<dialog\b[^>]*\bid=["\']tasks-dialog["\'][^>]*>.*?</dialog>', '', page, flags=re.S)
+    page = re.sub(r'<style\b[^>]*\bid=["\']selfos-tasks-style["\'][^>]*>.*?</style>', '', page, flags=re.S)
+    page = re.sub(r'<script\b[^>]*\bdata-selfos-module=["\']tasks["\'][^>]*>.*?</script>', '', page, flags=re.S)
     from selfos.web.rendering import auth, knowledge, model, library, overall, onboarding
     from selfos.web.rendering.legacy_i18n import upgrade_legacy_markup
     page=_upgrade_scoped_actions(upgrade_legacy_markup(page))
@@ -133,5 +140,4 @@ def refresh_dashboard(page):
     tokens+='<style id="selfos-knowledge-qa">'+frontend_text('styles/knowledge-qa.css')+'</style>'
     page=page.replace('</head>',tokens+runtime()+lifecycle+'</head>',1)
     from selfos.web.rendering.product_layout import simplify_dashboard
-    from selfos.web.rendering.tasks import integrate_tasks
-    return integrate_tasks(simplify_dashboard(page))
+    return simplify_dashboard(page)

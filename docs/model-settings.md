@@ -44,7 +44,7 @@ are never returned to the page.
 
 ## Local configuration
 
-Settings and the API key live in `.selfos-model.json` beside the scripts, outside the vault and
+Settings and the API key live in `.selfos-model.json` under the selected `--root` data directory, outside the vault and
 knowledge backups. This file and temporary save files are ignored by Git. It is a local plaintext
 configuration file, not an encrypted credential store. The settings endpoint returns only whether
 a key exists. A blank key field preserves it; the clear checkbox removes it. Switching provider

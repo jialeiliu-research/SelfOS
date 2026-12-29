@@ -18,7 +18,6 @@ class DashboardRoutes:
         if self.path=='/__knowledge_schedule__': return self._schedule_get()
         from urllib.parse import urlparse,parse_qs
         parsed_path=urlparse(self.path)
-        if parsed_path.path=='/__tasks__':return self._tasks_get(parsed_path)
         if parsed_path.path=='/__knowledge_relationships__':return self._relationships_get(parsed_path)
         if parsed_path.path == '/__knowledge_preview_estimate__':
             origin = self.headers.get('Origin')

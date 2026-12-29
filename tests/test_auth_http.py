@@ -32,6 +32,18 @@ def test_all_data_and_action_routes_require_login(http):
     assert 'SelfOS' in request('/')[1]
     assert request('/auth/status')[1]['state']=='setup'
 
+
+def test_retired_routes_are_unavailable_without_touching_artifacts(http):
+    request,auth=http
+    auth.setup('Synthetic retained account password')
+    cookie='selfos_session='+auth.login('Synthetic retained account password')
+    artifact=auth.vault/'.knowledge_tasks/retained/brief.md'
+    artifact.parent.mkdir(parents=True)
+    artifact.write_bytes(b'Existing task artifact')
+    assert request('/__tasks__',cookie=cookie)[0]==404
+    assert request('/__tasks__',{'action':'create'},cookie)[0]==404
+    assert artifact.read_bytes()==b'Existing task artifact'
+
 def test_setup_login_change_and_logout(http):
     request,a=http
     code,data,cookie=request('/auth/setup',{'password':'a sufficiently long password'})

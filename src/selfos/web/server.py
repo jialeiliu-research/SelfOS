@@ -15,7 +15,6 @@ from selfos.web.routes.actions import ActionsRoutes
 from selfos.web.routes.uploads import UploadRoutes
 from selfos.web.routes.schedule import ScheduleRoutes
 from selfos.web.routes.relationships import RelationshipRoutes
-from selfos.web.routes.tasks import TaskRoutes
 
 ROOT = project_root()
 
@@ -69,7 +68,7 @@ def _call_claude(messages, api_key, base_url):
 
 
 
-class Handler(AuthRoutes, ProtocolRoutes, DashboardRoutes, ActionsRoutes, UploadRoutes, ScheduleRoutes, RelationshipRoutes, TaskRoutes, BaseHTTPRequestHandler):
+class Handler(AuthRoutes, ProtocolRoutes, DashboardRoutes, ActionsRoutes, UploadRoutes, ScheduleRoutes, RelationshipRoutes, BaseHTTPRequestHandler):
     # Composition context; routes receive the server runtime explicitly.
     runtime = sys.modules[__name__]
 
@@ -79,7 +78,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=project_root())
     parser.add_argument("--port", type=int, default=7070)
+    parser.add_argument("--no-browser", action="store_true",
+                        help="Start without opening a browser (for terminal-managed runs).")
     args = parser.parse_args()
+    if not 0 <= args.port <= 65535:
+        parser.error("--port must be between 0 and 65535 (0 chooses an available port).")
     global ROOT, VAULT, DASHBOARD, SCHEDULER
     paths = AppPaths.from_root(args.root)
     ROOT, VAULT, DASHBOARD = paths.root, paths.vault, paths.dashboard
@@ -98,22 +101,40 @@ def main():
         # UI remounts reconnect several owners while canceled sockets drain.
         request_queue_size = 64
 
-    server = ThreadedHTTPServer(("localhost", args.port), Handler)
+    try:
+        server = ThreadedHTTPServer(("localhost", args.port), Handler)
+    except OSError as error:
+        parser.exit(1, f"Unable to start SelfOS on loopback port {args.port}: {error}\n"
+                    "Stop the other instance or choose a different --port.\n")
     from selfos.security.auth import AuthManager
     server.auth=AuthManager(ROOT,VAULT)
-    url = f"http://localhost:{args.port}"
+    url = f"http://localhost:{server.server_port}"
     print(f"\nSelfOS running at {url}")
 
     import webbrowser
     from selfos.app.schedule_runner import Scheduler
     SCHEDULER=Scheduler(sys.modules[__name__])
+    import signal
+    previous_signals = {}
+    def stop_server(signum, frame):
+        raise KeyboardInterrupt
+    if threading.current_thread() is threading.main_thread():
+        for name in ('SIGTERM', 'SIGBREAK'):
+            if hasattr(signal, name):
+                sig = getattr(signal, name)
+                previous_signals[sig] = signal.signal(sig, stop_server)
 
     try:
         SCHEDULER.start()
-        webbrowser.open(url)
+        if not args.no_browser:
+            webbrowser.open(url)
         server.serve_forever()
     except KeyboardInterrupt:
         print("\nStopped.")
     finally:
-        SCHEDULER.stop()
-        server.server_close()
+        try:
+            SCHEDULER.stop()
+        finally:
+            server.server_close()
+            for sig, handler in previous_signals.items():
+                signal.signal(sig, handler)
