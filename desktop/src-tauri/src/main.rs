@@ -69,7 +69,9 @@ async fn start_backend(app: tauri::AppHandle) -> Result<String, String> {
 fn main() {
     let app = tauri::Builder::default().plugin(tauri_plugin_single_instance::init(|app, _, _| {
         if let Some(window) = app.get_webview_window("main") { let _ = window.set_focus(); }
-    })).manage(Runtime::default()).invoke_handler(tauri::generate_handler![start_backend]).setup(|app| {
+    })).manage(Runtime::default()).invoke_handler(tauri::generate_handler![start_backend]).on_window_event(|window, event| {
+        if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) { window.app_handle().exit(0); }
+    }).setup(|app| {
         let handle = app.handle().clone();
         WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into())).title("SelfOS").inner_size(1280.0, 900.0).min_inner_size(800.0, 600.0).on_navigation(move |url| {
             let local_ui = url.scheme() == "tauri" && url.host_str() == Some("localhost") || matches!(url.scheme(), "http" | "https") && url.host_str() == Some("tauri.localhost");
