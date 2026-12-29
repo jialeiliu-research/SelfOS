@@ -3,6 +3,7 @@ import os
 import signal
 import sys
 import threading
+import _thread
 
 def main():
     if sys.stdout is not None:
@@ -20,7 +21,7 @@ def main():
     def parent_lifetime():
         # A close command or a crashed parent's closed pipe stops this process.
         sys.stdin.readline()
-        os.kill(os.getpid(), signal.SIGTERM)
+        _thread.interrupt_main()
     # Install the handler before the reader can observe EOF.
     def shutdown(signum, frame):
         raise KeyboardInterrupt

@@ -28,7 +28,8 @@ def main():
                 assert json.load(response) == {'state': 'setup', 'authenticated': False}
             process.stdin.write('shutdown\n')
             process.stdin.flush()
-            assert process.wait(timeout=20) == 0
+            code = process.wait(timeout=20)
+            assert code == 0, f'Backend exit {code}: {process.stderr.read()}'
             print('Packaged backend: startup, isolated first-run authentication, parent-owned shutdown passed.')
         finally:
             if process.poll() is None:
