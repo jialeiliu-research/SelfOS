@@ -9,7 +9,7 @@ def test_switching_language_preserves_unsaved_settings_and_pending_model_test(tm
     script = frontend_text('scripts/ui-runtime.js')+frontend_text('scripts/settings-model.js')
     harness = r"""
 const elements=new Map(),listeners=new Map();
-function element(id){if(!elements.has(id))elements.set(id,{dataset:{},value:'',checked:false,disabled:false,textContent:'',isConnected:true,hidden:false,children:[],append(e){this.children.push(e);},replaceChildren(){this.children=[];},showModal(){this.open=true;},style:{}});return elements.get(id);}
+function element(id){if(!elements.has(id))elements.set(id,{dataset:{},open:id==='model-settings',value:'',checked:false,disabled:false,textContent:'',isConnected:true,hidden:false,children:[],append(e){this.children.push(e);},replaceChildren(){this.children=[];},showModal(){this.open=true;},style:{}});return elements.get(id);}
 const buttons=[element('save'),element('test')],form={reportValidity:()=>true,querySelectorAll:()=>buttons};
 global.window=global;global.localStorage={getItem:()=>null,setItem(){}};
 global.document={documentElement:{lang:'en'},getElementById:element,querySelectorAll:()=>[],createElement:()=>({}),querySelector:s=>s==='#model-settings form'?form:null,addEventListener:(k,f)=>{if(!listeners.has(k))listeners.set(k,[]);listeners.get(k).push(f);},dispatchEvent:e=>{for(const f of listeners.get(e.type)||[])f(e);}};
