@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 def serve_react(handler):
     path = urlsplit(handler.path).path
-    if path not in ('/', '/react', '/login', '/dashboard.html') and not path.startswith('/react-assets/'):
+    if path not in ('/', '/react', '/login', '/dashboard.html', '/legacy', '/life') and not path.startswith('/react-assets/'):
         return False
     root = files('selfos.resources').joinpath('react')
     try:

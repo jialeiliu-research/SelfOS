@@ -70,7 +70,7 @@ macOS 或 Linux：
 
 ## 开发与验证
 
-首页、检索与详情、问答、模型设置和导入已迁移到 React。时间线、更正、隐私、调度与备份等高级功能通过“更多工具”（/legacy）访问。打包 Python wheel 或桌面后端前请先构建前端。参见[前端开发说明](frontend/README.md)。
+工作区使用 React 实现检索与详情、问答、模型设置、导入、时间线、更正、知识关联、操作历史、定时整理、隐私与迁移、恢复、文档、原生来源、诊断和生活概览。在首页打开“工具”，记录相关操作位于知识详情中。打包 Python wheel 或桌面后端前请先构建前端。参见[前端开发说明](frontend/README.md)。
 
     python -m pip install -e . -r requirements-dev.txt
     python -m pytest --check-tier-inventory -m "not integration and not browser" -q

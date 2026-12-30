@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { request, stream, upload } from "./api";
 import { Button, Dialog, Alert, Highlight } from "./components";
+import { Tools } from "./Tools";
+import { Timeline, Corrections, Relations, Changes } from "./RecordTools";
+import { type Data, Estimate, blocked, updateRoots } from "./advanced-common";
 import { storage, store, translate } from "./i18n";
 import type { Key } from "./i18n";
 import type {
@@ -47,7 +50,11 @@ export default function App() {
   const [theme, setTheme] = useState(storage("selfos-theme", "light"));
   const [auth, setAuth] = useState<AuthStatus>();
   const [error, setError] = useState<unknown>();
-  const [panel, setPanel] = useState("");
+  const [panel, setPanel] = useState(
+    ["/life", "/legacy"].includes(window.location.pathname) ? "tools" : "",
+  );
+  const [toolRecord, setToolRecord] = useState("");
+  const [initialQuestion, setInitialQuestion] = useState("");
   const [revision, setRevision] = useState(0);
   const refreshAuth = () =>
     request<AuthStatus>("/auth/status").then(setAuth).catch(setError);
@@ -56,10 +63,17 @@ export default function App() {
     const expired = () => {
       setAuth(undefined);
       setPanel("");
+      setToolRecord("");
+      setInitialQuestion("");
       refreshAuth();
     };
     window.addEventListener("selfos-auth-required", expired);
-    return () => window.removeEventListener("selfos-auth-required", expired);
+    const updated = () => setRevision((x) => x + 1);
+    window.addEventListener("selfos-knowledge-updated", updated);
+    return () => {
+      window.removeEventListener("selfos-auth-required", expired);
+      window.removeEventListener("selfos-knowledge-updated", updated);
+    };
   }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -125,9 +139,9 @@ export default function App() {
                   {t("import")}
                 </Button>
                 <Button onClick={() => setPanel("chat")}>{t("ask")}</Button>
-                <a className="button" href="/legacy">
-                  {t("moreTools")} ↗
-                </a>
+                <Button onClick={() => setPanel("tools")}>
+                  {locale === "en" ? "Tools" : "工具"} ↗
+                </Button>
               </div>
             </section>
             <Library locale={locale} revision={revision} />
@@ -149,13 +163,41 @@ export default function App() {
         />
       )}{" "}
       {auth?.authenticated && panel === "chat" && (
-        <Chat locale={locale} onClose={() => setPanel("")} />
+        <Chat
+          locale={locale}
+          onClose={() => {
+            setPanel("");
+            setInitialQuestion("");
+          }}
+          initialQuestion={initialQuestion}
+        />
       )}{" "}
       {auth?.authenticated && panel === "import" && (
         <Import
           locale={locale}
           onClose={() => setPanel("")}
           onDone={() => setRevision((x) => x + 1)}
+          onTools={() => setPanel("tools")}
+        />
+      )}
+      {auth?.authenticated && panel === "tools" && (
+        <Tools
+          locale={locale}
+          onClose={() => setPanel("")}
+          onDone={() => setRevision((x) => x + 1)}
+          onRecord={setToolRecord}
+          initialPanel={window.location.pathname === "/life" ? "life" : ""}
+          onAsk={(text) => {
+            setInitialQuestion(text);
+            setPanel("chat");
+          }}
+        />
+      )}
+      {auth?.authenticated && toolRecord && (
+        <RecordDetail
+          id={toolRecord}
+          locale={locale}
+          onClose={() => setToolRecord("")}
         />
       )}
       <footer>SelfOS · {t("local")}</footer>
@@ -497,6 +539,9 @@ function RecordDetail({
   const t = (k: Key) => translate(locale, k);
   const [offset, setOffset] = useState(0),
     [source, setSource] = useState("");
+  const [tool, setTool] = useState(""),
+    [related, setRelated] = useState(""),
+    [refresh, setRefresh] = useState(0);
   const { data, error } = useLoad<Detail>(
     "/__knowledge_item__?" +
       new URLSearchParams({
@@ -504,6 +549,7 @@ function RecordDetail({
         qa_revision: revision,
         source_offset: String(offset),
       }),
+    refresh,
   );
   return (
     <Dialog wide title={t("details")} onClose={onClose}>
@@ -512,6 +558,24 @@ function RecordDetail({
       {data && (
         <>
           <h2>{data.item.title}</h2>
+          <div className="actions">
+            {data.item.category === "projects" && (
+              <Button onClick={() => setTool("timeline")}>
+                {locale === "en" ? "Project timeline" : "项目时间线"}
+              </Button>
+            )}
+            {!revision && (
+              <Button onClick={() => setTool("correction")}>
+                {locale === "en" ? "Correct knowledge" : "更正知识"}
+              </Button>
+            )}
+            <Button onClick={() => setTool("relations")}>
+              {locale === "en" ? "Related knowledge" : "关联知识"}
+            </Button>
+            <Button onClick={() => setTool("changes")}>
+              {locale === "en" ? "Record changes" : "记录变更"}
+            </Button>
+          </div>
           <p className="prose">{data.item.summary}</p>
           {data.item.conflict && <p className="alert">{t("conflict")}</p>}
           {!data.item.verified && <p className="muted">{t("unverified")}</p>}
@@ -567,6 +631,39 @@ function RecordDetail({
           revision={revision}
           locale={locale}
           onClose={() => setSource("")}
+        />
+      )}
+      {tool === "timeline" && (
+        <Timeline id={id} locale={locale} onClose={() => setTool("")} />
+      )}
+      {tool === "correction" && (
+        <Corrections
+          id={id}
+          locale={locale}
+          onClose={() => setTool("")}
+          onDone={() => {
+            setRefresh((x) => x + 1);
+            window.dispatchEvent(new Event("selfos-knowledge-updated"));
+          }}
+        />
+      )}
+      {tool === "relations" && (
+        <Relations
+          id={id}
+          locale={locale}
+          onClose={() => setTool("")}
+          onRecord={setRelated}
+          onDone={() => setRefresh((x) => x + 1)}
+        />
+      )}
+      {tool === "changes" && (
+        <Changes record={id} locale={locale} onClose={() => setTool("")} />
+      )}
+      {related && (
+        <RecordDetail
+          id={related}
+          locale={locale}
+          onClose={() => setRelated("")}
         />
       )}
     </Dialog>
@@ -627,6 +724,7 @@ function Models({ locale, onClose }: PanelProps) {
     [error, setError] = useState<unknown>(),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState("");
+  const [available, setAvailable] = useState<string[]>([]);
   useEffect(() => {
     const c = new AbortController();
     request<Model>("/__model_settings__", undefined, c.signal)
@@ -656,7 +754,9 @@ function Models({ locale, onClose }: PanelProps) {
       setModel(await request<Model>("/__model_settings__"));
       setKey("");
       setClear(false);
-      const result = test ? await request<{ok?:boolean}>("/__model_test__", {}) : {ok:true};
+      const result = test
+        ? await request<{ ok?: boolean }>("/__model_test__", {})
+        : { ok: true };
       if (test && result.ok !== true) throw Error("invalid_connection_result");
       setNotice(t(test ? "connected" : "saved"));
     } catch (e) {
@@ -669,7 +769,11 @@ function Models({ locale, onClose }: PanelProps) {
     <Dialog title={t("model")} onClose={onClose}>
       <Alert error={error} locale={locale} />
       {model ? (
-        <fieldset className="form-grid" disabled={busy} onChange={() => setNotice('')}>
+        <fieldset
+          className="form-grid"
+          disabled={busy}
+          onChange={() => {setNotice('');setAvailable([]);}}
+        >
           <label>
             {t("provider")}
             <select
@@ -762,9 +866,64 @@ function Models({ locale, onClose }: PanelProps) {
               {t("save")}
             </Button>
             <Button disabled={busy} onClick={() => act(true)}>
-              {locale === 'en' ? 'Save & test connection' : '保存并测试连接'}
+              {locale === "en" ? "Save & test connection" : "保存并测试连接"}
+            </Button>
+            <Button
+              disabled={busy}
+              onClick={async () => {
+                if (!model) return;
+                setBusy(true);
+                setError(undefined);
+                try {
+                  const result = await request<{ models: string[] }>(
+                    "/__model_list__",
+                    {
+                      provider: model.provider,
+                      model: model.model,
+                      base_url: model.base_url,
+                      api_key: key,
+                      clear_api_key: clear,
+                      proxy_mode: model.proxy_mode,
+                      proxy_url: model.proxy_url || "",
+                    },
+                  );
+                  if (
+                    !Array.isArray(result.models) ||
+                    result.models.some((x) => typeof x !== "string")
+                  )
+                    throw Error("invalid_models");
+                  setAvailable(result.models);
+                } catch (e) {
+                  setError(e);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {locale === "en" ? "Load available models" : "加载可用模型"}
             </Button>
           </div>
+          {available.length > 0 && (
+            <label>
+              {locale === "en" ? "Available models" : "可用模型"}
+              <select
+                value=""
+                onChange={(e) => {
+                  setModel({ ...model, model: e.target.value });
+                  setNotice("");
+                }}
+              >
+                <option value="">
+                  {locale === "en" ? "Choose a model" : "选择模型"}
+                </option>
+                {available.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </fieldset>
       ) : (
         <p>{t("loading")}</p>
@@ -772,11 +931,15 @@ function Models({ locale, onClose }: PanelProps) {
     </Dialog>
   );
 }
-function Chat({ locale, onClose }: PanelProps) {
+function Chat({
+  locale,
+  onClose,
+  initialQuestion = "",
+}: PanelProps & { initialQuestion?: string }) {
   const t = (k: Key) => translate(locale, k);
   const [mode, setMode] = useState("knowledge"),
     [project, setProject] = useState(""),
-    [question, setQuestion] = useState(""),
+    [question, setQuestion] = useState(initialQuestion),
     [messages, setMessages] = useState<
       { role: string; content: string; answer?: Answer }[]
     >([]),
@@ -962,7 +1125,8 @@ function Import({
   locale,
   onClose,
   onDone,
-}: PanelProps & { onDone: () => void }) {
+  onTools,
+}: PanelProps & { onDone: () => void; onTools: () => void }) {
   const t = (k: Key) => translate(locale, k);
   const [roots, setRoots] = useState(""),
     [exclusions, setExclusions] = useState(""),
@@ -977,12 +1141,14 @@ function Import({
     [confirm, setConfirm] = useState(false);
   const c = useRef<AbortController | undefined>(undefined);
   const initialized = useRef(false);
+  const selection = useRef<Data | undefined>(undefined);
   const center = useLoad<ImportCenter>("/__import_center__", revision);
   useEffect(() => {
     const a = new AbortController();
     request<Onboarding>("/__onboarding__", undefined, a.signal)
       .then((x) => {
         if (!a.signal.aborted && !initialized.current) {
+          selection.current = x.sources;
           setRoots(x.sources.roots.join("\n"));
           setExclusions(x.sources.exclusions.join("\n"));
           initialized.current = true;
@@ -1063,8 +1229,18 @@ function Import({
       }
     });
   return (
-    <Dialog wide title={t("import")} onClose={() => { if (!busy) onClose(); }}>
-      {busy && job.running && <p role="status">{t("running")} · {t("stop")}</p>}
+    <Dialog
+      wide
+      title={t("import")}
+      onClose={() => {
+        if (!busy) onClose();
+      }}
+    >
+      {busy && job.running && (
+        <p role="status">
+          {t("running")} · {t("stop")}
+        </p>
+      )}
       <p className="muted">{t("previewNotice")}</p>
       <Alert error={error || center.error} locale={locale} />
       <div className="form-grid">
@@ -1072,7 +1248,10 @@ function Import({
           {t("rootFolders")}
           <textarea
             value={roots}
-            onChange={(e) => setRoots(e.target.value)}
+            onChange={(e) => {
+              setRoots(e.target.value);
+              setPreview(undefined);
+            }}
             disabled={busy || job.running || !initialized.current}
           />
         </label>
@@ -1080,7 +1259,10 @@ function Import({
           {t("exclusions")}
           <textarea
             value={exclusions}
-            onChange={(e) => setExclusions(e.target.value)}
+            onChange={(e) => {
+              setExclusions(e.target.value);
+              setPreview(undefined);
+            }}
             disabled={busy || job.running || !initialized.current}
           />
         </label>
@@ -1091,16 +1273,7 @@ function Import({
               act(async () => {
                 await request("/__onboarding__", {
                   action: "save_sources",
-                  sources: {
-                    roots: roots
-                      .split("\n")
-                      .map((x) => x.trim())
-                      .filter(Boolean),
-                    exclusions: exclusions
-                      .split("\n")
-                      .map((x) => x.trim())
-                      .filter(Boolean),
-                  },
+                  sources: updateRoots(selection.current, roots, exclusions),
                 });
                 setPreview(undefined);
                 setRevision((x) => x + 1);
@@ -1115,12 +1288,13 @@ function Import({
               act(async () => {
                 await request("/__onboarding__", {
                   action: "save_sources",
-                  sources: {roots: roots.split("\n").map(x => x.trim()).filter(Boolean), exclusions: exclusions.split("\n").map(x => x.trim()).filter(Boolean)},
+                  sources: updateRoots(selection.current, roots, exclusions),
                 });
                 const x = await request<Onboarding>("/__onboarding__", {
                   action: "preview",
                 });
                 setPreview(x.preview || undefined);
+                selection.current = x.sources;
                 setKind("local");
               })
             }
@@ -1164,7 +1338,9 @@ function Import({
           </label>
         ))}
         {center.data?.uploads?.has_more && (
-          <a href="/legacy">{t("loadMore")} ↗</a>
+          <Button disabled={busy} onClick={onTools}>
+            {locale === "en" ? "Tools" : "工具"} ↗
+          </Button>
         )}
         <Button
           disabled={!selected.length || busy || job.running}
@@ -1184,10 +1360,61 @@ function Import({
         {preview && (
           <section className="preview">
             <h3>{t("sampleReady")}</h3>
-            <p>{preview.sessions?.length ?? '—'} {locale === 'en' ? 'selected sessions' : '个已选会话'}</p>
+            <Estimate
+              locale={locale}
+              value={preview.workload as Data | undefined}
+            />
+            <div className="actions">
+              <Button
+                disabled={busy || job.running}
+                onClick={() =>
+                  act(async () => {
+                    setPreview({
+                      ...preview,
+                      workload: await request(
+                        "/__knowledge_preview_estimate__?" +
+                          new URLSearchParams({
+                            kind: kind === "local" ? "local" : "upload",
+                            id: preview.id,
+                          }),
+                      ),
+                    });
+                  })
+                }
+              >
+                {locale === "en" ? "Refresh estimate" : "刷新估算"}
+              </Button>
+              {kind === "local" && (
+                <Button
+                  disabled={busy || job.running}
+                  onClick={() =>
+                    act(async () => {
+                      const result = await request<Onboarding>(
+                        "/__onboarding__",
+                        { action: "new_allowance", preview_id: preview.id },
+                      );
+                      setPreview(result.preview || undefined);
+                    })
+                  }
+                >
+                  {locale === "en"
+                    ? "Prepare a new sample allowance"
+                    : "准备新的样本额度"}
+                </Button>
+              )}
+            </div>
+            <p>
+              {preview.sessions?.length ?? "—"}{" "}
+              {locale === "en" ? "selected sessions" : "个已选会话"}
+            </p>
             <Button
               primary
-              disabled={busy || job.running || !preview.sessions?.length}
+              disabled={
+                busy ||
+                job.running ||
+                !preview.sessions?.length ||
+                blocked(preview.workload as Data | undefined)
+              }
               onClick={() => setConfirm(true)}
             >
               {t("start")}
@@ -1204,7 +1431,9 @@ function Import({
                 try {
                   await request("/__knowledge_stop__", { job_id: job.job_id });
                   setLogs((x) => [...x, t("stopping")]);
-                } catch (e) { setError(e); }
+                } catch (e) {
+                  setError(e);
+                }
               }}
             >
               {t("stop")}
@@ -1215,7 +1444,9 @@ function Import({
           {logs.join("\n")}
         </pre>
         <p className="muted">
-          {t("toolsNotice")} <a href="/legacy">{t("moreTools")} ↗</a>
+          <Button disabled={busy} onClick={onTools}>
+            {locale === "en" ? "Tools" : "工具"} ↗
+          </Button>
         </p>
       </div>
       {confirm && (

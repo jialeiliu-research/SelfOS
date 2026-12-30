@@ -70,7 +70,7 @@ The first login sets a password of at least 12 characters. Credentials are share
 
 ## Development and verification
 
-The homepage, search/detail, chat, model settings and import are React components. Timeline, corrections, privacy, scheduling and backups remain at **More tools** (/legacy). Build the frontend before packaging Python wheels or the desktop backend. See [frontend development](frontend/README.md).
+The workspace uses React for search/detail, chat, model settings, imports, timelines, corrections, relationships, operation history, scheduling, privacy/migration, recovery, documents, native sources, diagnostics and life overview. Open **Tools** from the homepage; record-specific actions are in knowledge details. Build the frontend before packaging Python wheels or the desktop backend. See [frontend development](frontend/README.md).
 
     python -m pip install -e . -r requirements-dev.txt
     python -m pytest --check-tier-inventory -m "not integration and not browser" -q

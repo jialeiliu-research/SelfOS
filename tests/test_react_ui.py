@@ -26,7 +26,7 @@ def resources(tmp_path, monkeypatch):
 
 def test_public_shell_and_mime_are_scoped_to_manifest(tmp_path, monkeypatch):
     resources(tmp_path, monkeypatch)
-    for path in ('/', '/login', '/react', '/dashboard.html'):
+    for path in ('/', '/login', '/react', '/dashboard.html', '/legacy', '/life'):
         h = Handler(path)
         assert react_ui.serve_react(h)
         assert h.response[0] == 200
@@ -46,7 +46,7 @@ def test_traversal_and_unlisted_assets_never_read_files(tmp_path, monkeypatch):
         assert react_ui.serve_react(h)
         assert h.response == (404, {'code': 'asset_not_found'})
     assert not react_ui.serve_react(Handler('/__knowledge__'))
-    assert not react_ui.serve_react(Handler('/legacy'))
+    assert not react_ui.serve_react(Handler('/__staging__'))
 
 
 def test_missing_or_invalid_build_keeps_python_fallback(tmp_path, monkeypatch):

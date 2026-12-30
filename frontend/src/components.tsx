@@ -48,7 +48,10 @@ export function Dialog({
       ref={ref}
       className={wide ? "dialog wide" : "dialog"}
       aria-label={title}
-      onCancel={(e) => { e.preventDefault(); close.current(); }}
+      onCancel={(e) => {
+        e.preventDefault();
+        close.current();
+      }}
     >
       <header className="dialog-header">
         <h2>{title}</h2>

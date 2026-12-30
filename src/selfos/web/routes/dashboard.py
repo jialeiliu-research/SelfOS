@@ -11,6 +11,19 @@ class DashboardRoutes:
         from selfos.web.react_ui import serve_react
         if serve_react(self):return
         if not self._auth_guard():return
+        if self.path == '/__life_overview__':
+            from selfos.knowledge.scoring import load_scores, SCORE_DIMENSIONS
+            score_file = (self.runtime.VAULT / 'SCORES.md').resolve()
+            if not score_file.is_relative_to(self.runtime.VAULT.resolve()) or (score_file.exists() and score_file.stat().st_size > 4 * 1024 * 1024):
+                return self._send_json(400, {'code': 'scores_unavailable'})
+            try:
+                history = load_scores(self.runtime.VAULT)[:200]
+                latest = history[0] if history else {}
+                return self._send_json(200, {'history': history, 'dimensions': [
+                    {'key': key, 'score': latest.get(key) if type(latest.get(key)) is int else None, 'date': latest.get('date')}
+                    for key, _, _ in SCORE_DIMENSIONS if latest.get(key) != 'skip']})
+            except (OSError, ValueError):
+                return self._send_json(503, {'code': 'scores_unavailable'})
         if self.path=='/__navigation_state__':
             from selfos.app.navigation_state import navigation_state
             try:

@@ -57,6 +57,12 @@ class ModelFixture:
         fixture=self
         class Handler(BaseHTTPRequestHandler):
             def log_message(self,*args):pass
+            def do_GET(self):
+                if self.path!='/v1/models' or self.headers.get('Authorization')!='Bearer synthetic-fixture-key':
+                    self.send_error(404);return
+                content=json.dumps({'data':[{'id':'synthetic-model'},{'id':'synthetic-edited-model'}]}).encode()
+                self.send_response(200);self.send_header('Content-Type','application/json')
+                self.send_header('Content-Length',str(len(content)));self.end_headers();self.wfile.write(content)
             def do_POST(self):
                 if self.path!='/v1/chat/completions':
                     self.send_error(404); return
